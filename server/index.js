@@ -52,15 +52,6 @@ app.prepare()
     server.get('/api/v1/onlysiteowner', authService.checkJWT,authService.checkRole('siteOwner'), (req,res) => {
         return res.json(secretData);
     })
-<<<<<<< HEAD
-<<<<<<< HEAD
-    
-=======
-
->>>>>>> 763f56c2d68b240f2e832cc245e462be64169942
-=======
-
->>>>>>> 763f56c2d68b240f2e832cc245e462be64169942
     // This block handles specific requests, and is placed before server.get('*',(req,res) =>{-
     // -as the control never crosses that block, to enter this block, and this block never gets executed
     // * is the wild card here
@@ -77,7 +68,7 @@ app.prepare()
 
     server.use(function (err, req, res, next) {
         if (err.name === 'UnauthorizedError') {
-          res.status(401).send({title:'Unauthorized',detail:'Unauthorized Access!!.... Invalid token'});
+            res.status(401).send({title:'Unauthorized',detail:'Unauthorized Access!!.... Invalid token'});
         }
     });
 
@@ -86,7 +77,7 @@ app.prepare()
         console.log('===> Server Running on http://localhost:4000')
     })
 })
-.catch((ex) => { 1
+.catch((ex) => {
     console.error(ex.stack)
     process.exit(1)
 })   
