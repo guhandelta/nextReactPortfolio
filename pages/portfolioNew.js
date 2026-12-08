@@ -2,7 +2,8 @@ import React from 'react'
 import BaseLayout from '../components/layouts/BaseLayout';
 import BasePage from '../components/BasePage';
 import withAuth  from '../components/hoc/withAuth';
-import { Router } from '../routes';
+// UPGRADE (Next.js 7 -> 16): Replaced `Router` from removed `next-routes` (`../routes`) with built-in `next/router`.
+import Router from 'next/router';
 import PortfolioCreateForm from '../components/portfolios/PortfolioCreateForm';
 import { createPortfolio } from '../actions';
 import {  Row, Col } from 'reactstrap';
@@ -23,7 +24,8 @@ class PortfolioNew extends React.Component {
         .then((portfolio) => {
             setSubmitting(false);
             this.setState({ error: undefined });
-            Router.pushRoute('/portfolios');
+            // UPGRADE (Next.js 7 -> 16): Replaced `next-routes` `Router.pushRoute(...)` with built-in `Router.push(...)`.
+            Router.push('/portfolios');
         })
         .catch((err) => { 
             // debugger;

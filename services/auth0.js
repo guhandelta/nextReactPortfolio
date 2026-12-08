@@ -1,21 +1,29 @@
 import auth0 from 'auth0-js';
 import Cookies from 'js-cookie';
-import jwt from 'jsonwebtoken';
-import axios from 'axios';
+// UPGRADE (Next.js 7 -> 16): Replaced Node-only `jsonwebtoken` + manual `axios` JWKS fetching with `jose`.
+// Next.js 11+ (webpack 5 / Turbopack) no longer polyfills Node.js core modules (`crypto`, `stream`, `util`)
+// in browser bundles. `jose` uses standard Web Crypto APIs and runs natively on both client and server.
+import { createRemoteJWKSet, jwtVerify } from 'jose';
 import { getCookieFromReq } from '../helper/utils';
 
 const domain = 'guhaprasaanth.auth0.com';
 const clientID = 'pcZ8trYSuvn2qMqE720lSdIPaBQPSHLE';
+// UPGRADE (Next.js 7 -> 16): Remote JWKS resolver with built-in caching via `jose`.
+const JWKS = createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`));
 
 class Auth0 {
     constructor() {
-        this.auth0 = new auth0.WebAuth({
-            domain,
-            clientID,
-            redirectUri: 'http://localhost:4000/callback',
-            responseType: 'token id_token',
-            scope: 'openid profile'
-        });
+        // UPGRADE (Next.js 7 -> 16): Guard `auth0.WebAuth` instantiation for browser-only execution
+        // so server-side rendering (SSR) never touches browser globals.
+        this.auth0 = typeof window !== 'undefined'
+            ? new auth0.WebAuth({
+                domain,
+                clientID,
+                redirectUri: 'http://localhost:4000/callback',
+                responseType: 'token id_token',
+                scope: 'openid profile'
+            })
+            : null;
 
         this.login = this.login.bind(this);
         this.handleAuthentication = this.handleAuthentication.bind(this);
@@ -24,6 +32,10 @@ class Auth0 {
 
     handleAuthentication() {
         return new Promise((resolve, reject) => {
+            if (!this.auth0) {
+                reject(new Error('Auth0 client is only available in the browser.'));
+                return;
+            }
             this.auth0.parseHash((error, authResult) => {
                 if (error) {
                     reject(error);
@@ -49,14 +61,18 @@ class Auth0 {
         Cookies.remove('jwt');
         Cookies.remove('expiresAt');
 
-        this.auth0.logout({
-            returnTo: 'http://localhost:4000/',
-            clientID
-        });
+        if (this.auth0) {
+            this.auth0.logout({
+                returnTo: 'http://localhost:4000/',
+                clientID
+            });
+        }
     }
 
     login() {
-        this.auth0.authorize();
+        if (this.auth0) {
+            this.auth0.authorize();
+        }
     }
 
     async verifyToken(token) {
@@ -64,26 +80,13 @@ class Auth0 {
             return undefined;
         }
 
-        const decodedToken = jwt.decode(token, { complete: true });
-        if (!decodedToken) {
-            return undefined;
-        }
-
-        const response = await axios.get(`https://${domain}/.well-known/jwks.json`);
-        const jwk = response.data.keys.find(key => key.kid === decodedToken.header.kid);
-        if (!jwk || !jwk.x5c || !jwk.x5c[0]) {
-            return undefined;
-        }
-
-        const certificate = jwk.x5c[0].match(/.{1,64}/g).join('\n');
-        const publicKey = `-----BEGIN CERTIFICATE-----\n${certificate}\n-----END CERTIFICATE-----\n`;
-
+        // UPGRADE (Next.js 7 -> 16): Verify JWT signature, issuer, and expiration isomorphically with `jose`.
         try {
-            const verifiedToken = jwt.verify(token, publicKey, {
+            const { payload } = await jwtVerify(token, JWKS, {
                 issuer: `https://${domain}/`
             });
-            const expiresAt = verifiedToken.exp * 1000;
-            return Date.now() < expiresAt ? verifiedToken : undefined;
+            const expiresAt = payload.exp * 1000;
+            return Date.now() < expiresAt ? payload : undefined;
         } catch (error) {
             return undefined;
         }

@@ -1,14 +1,16 @@
 import React from 'react'
 import DatePicker from 'react-datepicker';
-import Moment from 'moment';
 import { Button, FormGroup, Label } from 'reactstrap';
-import 'react-datepicker/dist/react-datepicker.css';
+// UPGRADE (Next.js 7 -> 16): Removed global CSS import `'react-datepicker/dist/react-datepicker.css'` from this component
+// and moved it to `pages/_app.js` (Next.js 9.3+ forbids importing global third-party CSS inside non-`_app` files).
 
 export default class PortDate extends React.Component {
     constructor(props){
        super(props);
+       // UPGRADE (react-datepicker 1 -> 9 / React 19): `react-datepicker` v2+ uses native JavaScript `Date` objects
+       // instead of `Moment` instances for `selected` and `maxDate`.
        this.state={
-           dateValue: Moment(), // Moment()=> current date
+           dateValue: new Date(),
             isHidden: false
        };
 
@@ -46,13 +48,14 @@ export default class PortDate extends React.Component {
                 <Label>{label}</Label>
                 { !isHidden &&
                     <div className="input-control">
+                        {/* UPGRADE (react-datepicker 1 -> 9): Pass native `new Date()` to `maxDate` instead of `Moment()`. */}
                         <DatePicker 
                             selected={dateValue}
                             onChange={this.handleChange}
                             peekNextMonth
                             showMonthDropdown
                             showYearDropdown
-                            maxDate={Moment()}
+                            maxDate={new Date()}
                             dropdownMode="select"
                         />
                     </div>

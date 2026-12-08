@@ -13,9 +13,11 @@ import auth0 from '../../services/auth0';
 
 const BstrNavLink = (props) => {
     const { route, title } = props;  //  .Login} 
+    // UPGRADE (Next.js 7 -> 16): Removed nested `<a>` child inside `<Link>`.
+    // Since Next.js 13+, `<Link>` renders an `<a>` element directly and throws an error if given an `<a>` child.
     return(
-        <Link href={ route }>
-            <a className="nav-link port-navbar-link"> { title } </a>  
+        <Link href={route} className="nav-link port-navbar-link">
+            {title}
         </Link>
     )
 }
@@ -56,7 +58,8 @@ export default class Example extends React.Component {
           <NavbarBrand className="port-navbar-brand" href="/">Guhaprasaanth Nandagopal</NavbarBrand>
           <NavbarToggler onClick={this.toggle} />
           <Collapse isOpen={this.state.isOpen} navbar>
-            <Nav className="ml-auto" navbar>
+            {/* UPGRADE (Bootstrap 4 -> 5 / reactstrap 6 -> 9): Replaced `ml-auto` with `ms-auto` for right-aligned nav items. */}
+            <Nav className="ms-auto" navbar>
               <NavItem  className="port-navbar-item">
                 <BstrNavLink route="/" title="Home" />     
               </NavItem>

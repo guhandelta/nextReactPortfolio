@@ -2,6 +2,7 @@
 import React from 'react';
 import { Formik, Form, Field, ErrorMessage } from 'formik';
 import { Button, Alert } from 'reactstrap';
+import moment from 'moment';
 import PortInput from '../form/PortInput';
 import PortDate from '../form/PortDate';
 
@@ -20,7 +21,9 @@ const validateInputs = (values) => {
     const startDate = values.startDate;
     const endDate = values.endDate;
 
-    if(startDate && endDate && endDate.isBefore(startDate)){
+    // UPGRADE (react-datepicker 1 -> 9): `startDate` and `endDate` are now native `Date` objects instead of `Moment`
+    // instances, so wrap them with `moment(...)` before calling `.isBefore(...)`.
+    if(startDate && endDate && moment(endDate).isBefore(moment(startDate))){
       errors.endDate = 'End Date can\'t be before Start Date!!!';
     }
 

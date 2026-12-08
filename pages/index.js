@@ -1,7 +1,8 @@
 import React from 'react';
 import BaseLayout from '../components/layouts/BaseLayout';
 import { Row, Col, Button, Container } from "reactstrap";
-import Typed from 'react-typed';
+// UPGRADE (React 16 -> 19 / react-typed 1 -> 2): `react-typed` v2 uses a named export `ReactTyped` instead of default `Typed`.
+import { ReactTyped } from 'react-typed';
 
 class Index extends React.Component{
 
@@ -18,7 +19,8 @@ class Index extends React.Component{
             <BaseLayout className="cover" {...this.props.auth} headerType="index">
             <div className="main-section">
               <div className="background-image">
-                <img src="/static/images/background-index.png" />
+                {/* UPGRADE (Next.js 7 -> 16): Updated static image path from `/static/images/...` to `/images/...` (served from `public/images/`). */}
+                <img src="/images/background-index.png" alt="Background" />
               </div>
           
               <Container>
@@ -33,7 +35,8 @@ class Index extends React.Component{
                               Checkout my portfolio and job history.
                             </div>
                           </div>
-                          <img className="image" src="/static/images/section-1.png"/>
+                          {/* UPGRADE (Next.js 7 -> 16): Updated static image path from `/static/images/...` to `/images/...` (served from `public/images/`). */}
+                          <img className="image" src="/images/section-1.png" alt="Developer showcase" />
                           <div className="shadow-custom">
                             <div className="shadow-inner"> </div>
                           </div>
@@ -51,7 +54,8 @@ class Index extends React.Component{
                         Get informed, collaborate and discover projects I was working on through the years!
                       </h2>
                     </div>
-                    <Typed
+                    {/* UPGRADE (React 16 -> 19 / react-typed 1 -> 2): Replaced `<Typed>` with `<ReactTyped>`. */}
+                    <ReactTyped
                         loop
                         typeSpeed={60}
                         backSpeed={60}

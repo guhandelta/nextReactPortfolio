@@ -3,7 +3,8 @@ const next = require('next');
 const mongoose = require('mongoose');
 const bodyParser = require('body-parser');
 
-const routes = require('../routes');
+// UPGRADE (Next.js 7 -> 16): Removed `next-routes` (`../routes`).
+// Next.js now handles dynamic routes natively via file-system routing (e.g., `pages/portfolio/[id].js`).
 const authService = require('./services/auth');
 const config = require('./config');
 
@@ -11,8 +12,9 @@ const bookRoutes = require('./routes/book');
 const portfolioRoutes = require('./routes/portfolio');
 
 const dev = process.env.NODE_ENV !== 'production';
-const app = next({dev});
-const handle = routes.getRequestHandler(app);
+const app = next({ dev });
+// UPGRADE (Next.js 7 -> 16): Use Next.js built-in `app.getRequestHandler()` instead of `routes.getRequestHandler(app)`.
+const handle = app.getRequestHandler();
 
 const Book = require('./models/book');
 
@@ -28,9 +30,12 @@ const secretData = [
     
 ]
 
-mongoose.connect(config.DB_URI,{ useCreateIndex: true, useNewUrlParser: true, useUnifiedTopology: true })
-    .then(()=> console.log('Database Connection Successful!!'))
-    .catch(err => console.error(err));
+// UPGRADE (Next.js 7 -> 16): Guard mongoose.connect when DB_URI is configured so missing DB_URI doesn't crash server startup.
+if (config.DB_URI) {
+    mongoose.connect(config.DB_URI, { useCreateIndex: true, useNewUrlParser: true, useUnifiedTopology: true })
+        .then(() => console.log('Database Connection Successful!!'))
+        .catch(err => console.error(err));
+}
 
 // async () => (await mongoose.connect(config.DB_URI),{ useCreateIndex: true ,useNewUrlParser: true, useUnifiedTopology: true })();
 app.prepare()
@@ -61,9 +66,11 @@ app.prepare()
     //     app.render(req, res, actualPage, queryParams)
     // }) ==> This block is not required anymore as this functionality is taken care by next/routes
 
-    server.get('*', (req,res) => {
-        return handle(req,res)
-    })
+    // UPGRADE (Next.js 7 -> 16): Use `server.all('*', ...)` so all HTTP methods (GET, POST, etc.)
+    // are forwarded to Next.js, and remove the redundant `server.use(handle)` wrapper on `.listen()`.
+    server.all('*', (req, res) => {
+        return handle(req, res);
+    });
 
 
     server.use(function (err, req, res, next) {
@@ -72,7 +79,7 @@ app.prepare()
         }
     });
 
-    server.use(handle).listen(4000, (err) =>{
+    server.listen(4000, (err) => {
         if (err) throw err
         console.log('===> Server Running on http://localhost:4000')
     })

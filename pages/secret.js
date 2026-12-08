@@ -7,7 +7,14 @@ import { getSecretData } from '../actions';
 
 class Secret extends React.Component {
     static async getInitialProps({req}){
-        const anotherSecretData = await getSecretData(req);
+        // UPGRADE (Next.js 7 -> 16): Catch unauthorized (401) API errors in `getInitialProps` so unauthenticated SSR requests
+        // render the `withAuth` fallback message instead of returning HTTP 500.
+        let anotherSecretData = [];
+        try {
+            anotherSecretData = await getSecretData(req);
+        } catch (err) {
+            anotherSecretData = [];
+        }
         return { anotherSecretData };
     }
 
@@ -25,10 +32,8 @@ class Secret extends React.Component {
     displaySecretData(){
         const { secretData } = this.state;
 
-        if(secretData && secretData.length>0){
-            return secretData.map((data, index) => {
-                return(
-                    <div key={index}>
+        // UPGRADE (Next.js 16 / SWC parser): Fixed malformed duplicate `if (secretData ...)` block inside JSX return
+        // that caused a strict syntax error during compilation.
         if(secretData && secretData.length > 0){
             return secretData.map((data, index) => {
                 return(

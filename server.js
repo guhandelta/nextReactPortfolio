@@ -1,10 +1,11 @@
 const express = require('express');
 const next = require('next');
-const routes = require('./routes');
+// UPGRADE (Next.js 7 -> 16): Removed `next-routes` (`./routes`); Next.js handles dynamic routes natively.
 
 const dev = process.env.NODE_ENV !== 'production';
-const app = next({dev});
-const handle = routes.getRequestHandler(app);
+const app = next({ dev });
+// UPGRADE (Next.js 7 -> 16): Use Next.js built-in `app.getRequestHandler()` instead of `routes.getRequestHandler(app)`.
+const handle = app.getRequestHandler();
 
 app.prepare()
 .then(() => {
@@ -21,14 +22,15 @@ app.prepare()
 
     
 
-    server.get('*', (req,res) => {
-        return handle(req,res)
-    })
+    // UPGRADE (Next.js 7 -> 16): Forward all HTTP methods to Next.js and remove redundant `server.use(handle)` on `.listen()`.
+    server.all('*', (req, res) => {
+        return handle(req, res);
+    });
 
-    server.use(handle).listen(4000, (err) =>{
+    server.listen(4000, (err) => {
         if (err) throw err
-        console.log('> Ready on http://localhost:3000')
-    })
+        console.log('> Ready on http://localhost:4000')
+    });
 })
 .catch((ex) => {
     console.error(ex.stack)

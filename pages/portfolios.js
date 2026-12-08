@@ -1,7 +1,8 @@
 import React from 'react';
 import BaseLayout from '../components/layouts/BaseLayout';
 import BasePage from '../components/BasePage';
-import { Link } from '../routes';
+// UPGRADE (Next.js 7 -> 16): Replaced `Link` from removed `next-routes` (`../routes`) with built-in `next/link`.
+import Link from 'next/link';
 import { Col, Row, Card, CardHeader, CardBody, CardText, CardTitle } from "reactstrap";
 import { getPortfolios } from '../actions';
 

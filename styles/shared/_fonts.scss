@@ -1,29 +1,31 @@
 // The _ means that this is a partial file and need to be imported in another file, so it won't be compiled to css, separately 
+// UPGRADE (Next.js 7 -> 16): Static assets moved from /static/ to /public/.
+// Files inside /public/fonts/ are served directly from /fonts/ at the root URL.
 
 @font-face{
     font-family: 'Montserrat';
-    src: url('/static/fonts/Montserrat-Regular.ttf');
+    src: url('/fonts/Montserrat-Regular.ttf');
     font-weight: normal;
     font-style: normal;
 }
  
 @font-face{
     font-family: 'Montserrat';
-    src: url('/static/fonts/Montserrat-Bold.ttf');
+    src: url('/fonts/Montserrat-Bold.ttf');
     font-weight: bold;
     font-style: normal;
 }
  
 @font-face{
     font-family: 'Montserrat';
-    src: url('/static/fonts/Montserrat-Light.ttf');
+    src: url('/fonts/Montserrat-Light.ttf');
     font-weight: lighter;
     font-style: normal;
 }
  
 @font-face{
     font-family: 'Montserrat';
-    src: url('/static/fonts/Montserrat-SemiBoldItalic.ttf');
+    src: url('/fonts/Montserrat-SemiBoldItalic.ttf');
     font-weight: normal;
     font-style: italic;
 }
