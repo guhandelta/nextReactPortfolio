@@ -14,7 +14,7 @@ class Index extends React.Component{
     }
  
     render(){
-      const { isAuthenticated, user } = this.props.auth; 
+      const { isAuthenticated, user } = this.props.auth || {}; 
         return(
             <BaseLayout className="cover" {...this.props.auth} headerType="index">
             <div className="main-section">
@@ -47,7 +47,7 @@ class Index extends React.Component{
                   <Col md="6" className="hero-welcome-wrapper">
                     <div className="hero-welcome-text">
                       <h1>
-                        { isAuthenticated && <span>Hello <b>{user.name}</b> </span> }
+                        { isAuthenticated && <span>Hello <b>{user?.name || user?.email || 'there'}</b> </span> }
                       </h1>
                       <h2>
                         Welcome to my portfolio website.

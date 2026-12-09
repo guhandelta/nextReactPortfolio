@@ -1,17 +1,49 @@
+export const getCookieFromReq = (req, cookieKey) => {
+    if (!req || !req.headers || !req.headers.cookie) {
+        return undefined;
+    }
 
+    const prefix = `${cookieKey}=`;
+    const cookie = req.headers.cookie
+        .split(';')
+        .map((c) => c.trim())
+        .find((c) => c.startsWith(prefix));
 
+    if (!cookie) {
+        return undefined;
+    }
 
-export const getCookieFromReq = ( req, cookieKey ) => {
-    // UPGRADE (Next.js 7 -> 16): Guard against missing `req.headers.cookie` during SSR and fix cookie key matching
-    // (removed erroneous spaces around `=` in `${cookieKey}=`).
-    if (!req || !req.headers || !req.headers.cookie) { return undefined; }
+    const rawValue = cookie.slice(prefix.length);
+    try {
+        return decodeURIComponent(rawValue);
+    } catch {
+        return rawValue;
+    }
+};
 
-    const cookie = req.headers.cookie.split(';').find(c => c.trim().startsWith(`${cookieKey}=`));
-    //Get cookie from header -> split it with ; -> look for the string starting with "cookie"
+export const isSafeHttpUrl = (value) => {
+    if (typeof value !== 'string' || !value.trim()) {
+        return false;
+    }
+    try {
+        const parsed = new URL(value.trim());
+        return parsed.protocol === 'http:' || parsed.protocol === 'https:';
+    } catch {
+        return false;
+    }
+};
 
-    if(!cookie) { return undefined };
-    // return undefined if there is no cookie
-
-    return cookie.split('=')[1];// split() => returns array of expiresAt text, where 2nd value'[1]' is data
-    // else return the value of the cookie
-}
+/**
+ * Lightweight HTML sanitizer for rendering trusted admin-authored blog HTML safely.
+ * Strips dangerous elements, inline event handlers, and non-http(s) URLs.
+ */
+export const sanitizeHtml = (html) => {
+    if (typeof html !== 'string') {
+        return '';
+    }
+    return html
+        .replace(/<(script|style|iframe|object|embed|form)[\s\S]*?>[\s\S]*?<\/\1>/gi, '')
+        .replace(/<(script|style|iframe|object|embed|form)[^>]*\/?>/gi, '')
+        .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+        .replace(/(href|src)\s*=\s*(["'])\s*(?:javascript|data|vbscript):[^"']*\2/gi, '$1=$2#$2');
+};

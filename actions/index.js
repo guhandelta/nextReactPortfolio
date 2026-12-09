@@ -2,44 +2,198 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import { getCookieFromReq } from '../helpers/utils';
 
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(API_ORIGIN);
+
 const axiosInstance = axios.create({
-    baseURL: 'http://localhost:4000/api/v1/',
-    timeout: 4000
+    baseURL: `${API_ORIGIN}/api/v1/`,
+    timeout: 10000,
+    ...(isLocalApi ? { proxy: false } : {}),
 });
 
 const setAuthHeader = (req) => {
-    const token = req ? getCookieFromReq(req, 'jwt') : Cookies.get('jwt');
+    // Prefer the Auth0 access_token (scoped to AUTH0_AUDIENCE for the Workers API),
+    // falling back to the legacy jwt cookie if access_token is not set.
+    const token = req
+        ? getCookieFromReq(req, 'access_token') || getCookieFromReq(req, 'jwt')
+        : Cookies.get('access_token') || Cookies.get('jwt');
 
-    if(token){ // Set Header
-        return { headers: {'authorization': `Bearer ${token}`}};
+    if (token) {
+        return { headers: { Authorization: `Bearer ${token}` } };
     }
-}
+    return undefined;
+};
 
 const rejectPromise = (resError) => {
-    let error = {};
-
-    if(resError && resError.response && resError.response.data){
-        error = resError.response.data;
-    }else{
-        error = resError;
+    if (resError && resError.response) {
+        const { status, data } = resError.response;
+        if (typeof data === 'string' && data.trim()) {
+            return Promise.reject({ status, message: data.trim() });
+        }
+        if (data && typeof data === 'object') {
+            if (typeof data.error === 'string') {
+                return Promise.reject({ ...data, status, message: data.error });
+            }
+            if (data.error && Array.isArray(data.error.issues) && data.error.issues.length > 0) {
+                const detail = data.error.issues
+                    .map((issue) => `${issue.path?.join('.') || 'field'}: ${issue.message}`)
+                    .join('; ');
+                return Promise.reject({ ...data, status, message: detail });
+            }
+            return Promise.reject({
+                ...data,
+                status,
+                message: data.message || data.detail || data.title || resError.message || 'Request failed',
+            });
+        }
+        return Promise.reject({ status, message: resError.message || 'Request failed' });
     }
 
-    return Promise.reject(error);
-}
+    return Promise.reject({
+        message: resError?.message || 'Network error',
+        cause: resError,
+    });
+};
 
-export const getSecretData = async (req) => {
-    return await axiosInstance.get('secret', setAuthHeader(req)).then(response => response.data);
-    // setAuthHeader(req) => To get the auth header for verifying if the user is the Siteowner
-}
+// ---------------- Portfolios ----------------
 
-export const getPortfolios = async () => {
-    return await axiosInstance.get('portfolios').then(response => response.data);
-}
+export const getPortfolios = async (tech) => {
+    const params = tech ? { tech } : undefined;
+    return await axiosInstance
+        .get('portfolios', { params })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getPortfolioById = async (id) => {
+    return await axiosInstance
+        .get(`portfolios/${encodeURIComponent(id)}`)
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
 
 export const createPortfolio = async (portfolioData) => {
-    
-    return await axiosInstance.post('portfolios',portfolioData, setAuthHeader())
-    .then(response => response.data) // 1-liner code doesn't require 'return' to be mentioned
-    .catch(error => rejectPromise(error))
-    // The token may not be fetched from the cookie form the server, as this is the clientside
-}
+    return await axiosInstance
+        .post('portfolios', portfolioData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const updatePortfolio = async (id, portfolioData) => {
+    return await axiosInstance
+        .patch(`portfolios/${encodeURIComponent(id)}`, portfolioData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const deletePortfolio = async (id) => {
+    return await axiosInstance
+        .delete(`portfolios/${encodeURIComponent(id)}`, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// ---------------- Blogs ----------------
+
+export const getBlogs = async (tag) => {
+    const params = tag ? { tag } : undefined;
+    return await axiosInstance
+        .get('blogs', { params })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getBlogBySlug = async (slug) => {
+    return await axiosInstance
+        .get(`blogs/s/${encodeURIComponent(slug)}`)
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getUserBlogs = async (req) => {
+    return await axiosInstance
+        .get('blogs/me', setAuthHeader(req))
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// ---------------- Profile & Now ----------------
+
+export const getProfile = async () => {
+    return await axiosInstance
+        .get('profile')
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getProfileNow = async () => {
+    return await axiosInstance
+        .get('profile/now')
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// ---------------- Playground & Videos ----------------
+
+export const getPlaygroundDemos = async (params) => {
+    return await axiosInstance
+        .get('playground', { params })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getPlaygroundDemoBySlug = async (slug) => {
+    return await axiosInstance
+        .get(`playground/${encodeURIComponent(slug)}`)
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getVideos = async (params) => {
+    return await axiosInstance
+        .get('videos', { params })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getFeaturedVideos = async () => {
+    return await axiosInstance
+        .get('videos/featured')
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// ---------------- AI ----------------
+
+export const getAiPrompts = async () => {
+    return await axiosInstance
+        .get('ai/prompts')
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const askAi = async (question) => {
+    return await axiosInstance
+        .post('ai/ask', { question, stream: false }, { timeout: 30000 })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const checkRoleFit = async (payload) => {
+    return await axiosInstance
+        .post('ai/role-fit', payload, { timeout: 30000 })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+export const getBlogTldr = async (slug) => {
+    return await axiosInstance
+        .post('ai/tldr', { slug }, { timeout: 30000 })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// Backwards-compatible alias for legacy /secret page (now backed by authenticated /blogs/me)
+export const getSecretData = async (req) => {
+    return await getUserBlogs(req);
+};

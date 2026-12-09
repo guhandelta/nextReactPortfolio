@@ -4,26 +4,39 @@ import BasePage from '../components/BasePage';
 import auth0Client from '../services/auth0';
 import { withRouter } from 'next/router';
 
+class Callback extends React.Component {
+    state = {
+        error: null,
+    };
 
-class Callback extends React.Component{
-
-    async componentDidMount(){
-        await auth0Client.handleAuthentication(); // Inform the Callback page that the user is authenticated, so the user may be redirected-
-        //- to the appropirate page
-        // Async and Await is used here as handleAuthentication() returns a Promise, so the user redirect to appropriate page, awaits-
-        //- the promise object is resolved, on a successful login
-        this.props.router.push('/');
+    async componentDidMount() {
+        try {
+            await auth0Client.handleAuthentication();
+            this.props.router.push('/');
+        } catch (err) {
+            this.setState({
+                error: err?.errorDescription || err?.message || 'Authentication failed.',
+            });
+        }
     }
 
-    render(){
-        return(
-            <BaseLayout>
+    render() {
+        const { error } = this.state;
+        return (
+            <BaseLayout {...this.props.auth}>
                 <BasePage className="blog-page">
-                    <h1>Verifying the login.........</h1>                    
+                    {error ? (
+                        <div>
+                            <h1>Login failed</h1>
+                            <p>{error}</p>
+                        </div>
+                    ) : (
+                        <h1>Verifying the login.........</h1>
+                    )}
                 </BasePage>
-            </BaseLayout>             
-        )
+            </BaseLayout>
+        );
     }
 }
 
-export default withRouter(Callback);  
+export default withRouter(Callback);

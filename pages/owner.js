@@ -15,4 +15,4 @@ class Owner extends React.Component {
     }
 }
 
-export default withAuth('siteOwner')(Owner);
+export default withAuth('admin')(Owner);
