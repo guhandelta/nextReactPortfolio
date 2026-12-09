@@ -3,7 +3,12 @@ import Link from 'next/link';
 import BaseLayout from '../components/layouts/BaseLayout';
 import BasePage from '../components/BasePage';
 import { getBlogs } from '../actions';
-import { formatBlogDate, estimateReadingTime, getAuthorInitials } from '../helpers/blogUtils';
+import {
+    formatBlogDate,
+    estimateReadingTime,
+    getAuthorInitials,
+    resolveBlogCoverImage,
+} from '../helpers/blogUtils';
 
 const ArrowRightIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -61,29 +66,37 @@ class Blog extends React.Component {
 
     renderFeaturedPost(entry, idx) {
         const { blog, author } = entry;
+        const coverImage = resolveBlogCoverImage(blog);
         const cardContent = (
-            <div className="blog-featured-card-body">
-                <div className="blog-featured-card-top">
-                    <span className="blog-featured-badge">Latest Article</span>
-                    {Array.isArray(blog.tags) && blog.tags.length > 0 && (
-                        <div className="blog-tags">
-                            {blog.tags.map((tag, tIdx) => (
-                                <span key={tIdx} className="blog-tag-chip">
-                                    {tag}
-                                </span>
-                            ))}
-                        </div>
-                    )}
+            <>
+                {coverImage && (
+                    <div className="blog-featured-cover">
+                        <img src={coverImage} alt={blog.title || 'Article cover'} decoding="async" />
+                    </div>
+                )}
+                <div className="blog-featured-card-body">
+                    <div className="blog-featured-card-top">
+                        <span className="blog-featured-badge">Latest Article</span>
+                        {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                            <div className="blog-tags">
+                                {blog.tags.map((tag, tIdx) => (
+                                    <span key={tIdx} className="blog-tag-chip">
+                                        {tag}
+                                    </span>
+                                ))}
+                            </div>
+                        )}
+                    </div>
+                    <h2 className="blog-featured-title">{blog.title}</h2>
+                    {blog.subTitle && <p className="blog-featured-subtitle">{blog.subTitle}</p>}
+                    <div className="blog-featured-footer">
+                        {this.renderAuthorMeta(blog, author)}
+                        <span className="blog-read-more">
+                            Read article <ArrowRightIcon />
+                        </span>
+                    </div>
                 </div>
-                <h2 className="blog-featured-title">{blog.title}</h2>
-                {blog.subTitle && <p className="blog-featured-subtitle">{blog.subTitle}</p>}
-                <div className="blog-featured-footer">
-                    {this.renderAuthorMeta(blog, author)}
-                    <span className="blog-read-more">
-                        Read article <ArrowRightIcon />
-                    </span>
-                </div>
-            </div>
+            </>
         );
 
         return blog.slug ? (
@@ -99,24 +112,37 @@ class Blog extends React.Component {
 
     renderPostCard(entry, idx) {
         const { blog, author } = entry;
+        const coverImage = resolveBlogCoverImage(blog);
         const cardContent = (
             <>
-                {Array.isArray(blog.tags) && blog.tags.length > 0 && (
-                    <div className="blog-tags">
-                        {blog.tags.slice(0, 3).map((tag, tIdx) => (
-                            <span key={tIdx} className="blog-tag-chip">
-                                {tag}
-                            </span>
-                        ))}
+                {coverImage && (
+                    <div className="blog-card-cover">
+                        <img
+                            src={coverImage}
+                            alt={blog.title || 'Article cover'}
+                            loading="lazy"
+                            decoding="async"
+                        />
                     </div>
                 )}
-                <h3 className="blog-card-title">{blog.title}</h3>
-                {blog.subTitle && <p className="blog-card-subtitle">{blog.subTitle}</p>}
-                <div className="blog-card-footer">
-                    {this.renderAuthorMeta(blog, author)}
-                    <span className="blog-read-more">
-                        Read <ArrowRightIcon />
-                    </span>
+                <div className="blog-card-content">
+                    {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                        <div className="blog-tags">
+                            {blog.tags.slice(0, 3).map((tag, tIdx) => (
+                                <span key={tIdx} className="blog-tag-chip">
+                                    {tag}
+                                </span>
+                            ))}
+                        </div>
+                    )}
+                    <h3 className="blog-card-title">{blog.title}</h3>
+                    {blog.subTitle && <p className="blog-card-subtitle">{blog.subTitle}</p>}
+                    <div className="blog-card-footer">
+                        {this.renderAuthorMeta(blog, author)}
+                        <span className="blog-read-more">
+                            Read <ArrowRightIcon />
+                        </span>
+                    </div>
                 </div>
             </>
         );

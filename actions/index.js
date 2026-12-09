@@ -117,6 +117,19 @@ export const getUserBlogs = async (req) => {
         .catch(rejectPromise);
 };
 
+export const uploadBlogImage = async (file) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const authConfig = setAuthHeader() || {};
+    return await axiosInstance
+        .post('uploads', formData, {
+            ...authConfig,
+            timeout: 30000,
+        })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
 // ---------------- Profile & Now ----------------
 
 export const getProfile = async () => {

@@ -1,3 +1,5 @@
+import { isSafeImageUrl } from './utils.js';
+
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 /**
@@ -49,4 +51,20 @@ export const getAuthorInitials = (name) => {
         return parts[0].slice(0, 2).toUpperCase();
     }
     return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+};
+
+/**
+ * Resolves a validated cover image URL from a blog object, if present.
+ */
+export const resolveBlogCoverImage = (blog) => {
+    if (!blog || typeof blog !== 'object') {
+        return null;
+    }
+    const candidates = [blog.coverImage, blog.coverImageUrl, blog.heroImage, blog.image];
+    for (const candidate of candidates) {
+        if (isSafeImageUrl(candidate)) {
+            return candidate.trim();
+        }
+    }
+    return null;
 };

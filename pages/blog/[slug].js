@@ -4,7 +4,13 @@ import BaseLayout from '../../components/layouts/BaseLayout';
 import BasePage from '../../components/BasePage';
 import { getBlogBySlug } from '../../actions';
 import { sanitizeHtml } from '../../helpers/utils';
-import { formatBlogDate, estimateReadingTime, getAuthorInitials } from '../../helpers/blogUtils';
+import {
+    formatBlogDate,
+    estimateReadingTime,
+    getAuthorInitials,
+    resolveBlogCoverImage,
+} from '../../helpers/blogUtils';
+import ImageLightbox from '../../components/blog/ImageLightbox';
 
 const ArrowLeftIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -45,9 +51,15 @@ class BlogDetail extends React.Component {
         this.state = {
             scrollProgress: 0,
             copied: false,
+            lightboxImages: [],
+            lightboxIndex: -1,
         };
+        this.articleRef = React.createRef();
         this.handleScroll = this.handleScroll.bind(this);
         this.handleCopyLink = this.handleCopyLink.bind(this);
+        this.handleArticleImageClick = this.handleArticleImageClick.bind(this);
+        this.handleCloseLightbox = this.handleCloseLightbox.bind(this);
+        this.handleNavigateLightbox = this.handleNavigateLightbox.bind(this);
         this.copyTimer = null;
     }
 
@@ -84,9 +96,48 @@ class BlogDetail extends React.Component {
             .catch(() => {});
     }
 
+    openLightboxForImg(imgEl) {
+        if (!imgEl || !this.articleRef.current) return;
+        const imgNodes = Array.from(this.articleRef.current.querySelectorAll('img')).filter(
+            (node) => Boolean(node.getAttribute('src'))
+        );
+        const clickedIndex = imgNodes.indexOf(imgEl);
+        if (clickedIndex === -1) return;
+
+        const images = imgNodes.map((node) => {
+            const figure = node.closest('figure');
+            const figcaption = figure ? figure.querySelector('figcaption') : null;
+            return {
+                src: node.currentSrc || node.getAttribute('src'),
+                alt: node.getAttribute('alt') || '',
+                caption: figcaption ? figcaption.textContent.trim() : '',
+            };
+        });
+
+        this.setState({
+            lightboxImages: images,
+            lightboxIndex: clickedIndex,
+        });
+    }
+
+    handleArticleImageClick(event) {
+        const target = event.target;
+        if (!target || target.tagName !== 'IMG') return;
+        if (target.closest('a')) return;
+        this.openLightboxForImg(target);
+    }
+
+    handleCloseLightbox() {
+        this.setState({ lightboxIndex: -1 });
+    }
+
+    handleNavigateLightbox(nextIndex) {
+        this.setState({ lightboxIndex: nextIndex });
+    }
+
     render() {
         const { entry } = this.props;
-        const { scrollProgress, copied } = this.state;
+        const { scrollProgress, copied, lightboxImages, lightboxIndex } = this.state;
 
         if (!entry || !entry.blog) {
             return (
@@ -109,6 +160,7 @@ class BlogDetail extends React.Component {
         const formattedDate = formatBlogDate(blog.createdAt);
         const readingTime = estimateReadingTime(blog.content);
         const metaParts = [formattedDate, readingTime].filter(Boolean);
+        const coverImage = resolveBlogCoverImage(blog);
 
         return (
             <BaseLayout {...this.props.auth}>
@@ -119,7 +171,11 @@ class BlogDetail extends React.Component {
                     />
                 </div>
                 <BasePage className="blog-page">
-                    <article className="blog-article-shell">
+                    <article
+                        className="blog-article-shell"
+                        ref={this.articleRef}
+                        onClick={this.handleArticleImageClick}
+                    >
                         <Link href="/blog" className="blog-back-link">
                             <ArrowLeftIcon /> All Articles
                         </Link>
@@ -174,6 +230,16 @@ class BlogDetail extends React.Component {
                             </div>
                         </header>
 
+                        {coverImage && (
+                            <figure className="blog-article-cover">
+                                <img
+                                    src={coverImage}
+                                    alt={blog.title || 'Article cover'}
+                                    decoding="async"
+                                />
+                            </figure>
+                        )}
+
                         <div className="blog-article-card">
                             <div
                                 className="blog-prose"
@@ -195,6 +261,13 @@ class BlogDetail extends React.Component {
                         </footer>
                     </article>
                 </BasePage>
+
+                <ImageLightbox
+                    images={lightboxImages}
+                    activeIndex={lightboxIndex}
+                    onClose={this.handleCloseLightbox}
+                    onNavigate={this.handleNavigateLightbox}
+                />
             </BaseLayout>
         );
     }
