@@ -4,6 +4,27 @@ import BaseLayout from '../../components/layouts/BaseLayout';
 import BasePage from '../../components/BasePage';
 import { getBlogBySlug } from '../../actions';
 import { sanitizeHtml } from '../../helpers/utils';
+import { formatBlogDate, estimateReadingTime, getAuthorInitials } from '../../helpers/blogUtils';
+
+const ArrowLeftIcon = () => (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <line x1="19" y1="12" x2="5" y2="12" />
+        <polyline points="12 19 5 12 12 5" />
+    </svg>
+);
+
+const LinkIcon = () => (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+        <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    </svg>
+);
+
+const CheckIcon = () => (
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <polyline points="20 6 9 17 4 12" />
+    </svg>
+);
 
 class BlogDetail extends React.Component {
     static async getInitialProps({ query }) {
@@ -19,40 +40,160 @@ class BlogDetail extends React.Component {
         return { entry };
     }
 
+    constructor(props) {
+        super(props);
+        this.state = {
+            scrollProgress: 0,
+            copied: false,
+        };
+        this.handleScroll = this.handleScroll.bind(this);
+        this.handleCopyLink = this.handleCopyLink.bind(this);
+        this.copyTimer = null;
+    }
+
+    componentDidMount() {
+        window.addEventListener('scroll', this.handleScroll, { passive: true });
+        this.handleScroll();
+    }
+
+    componentWillUnmount() {
+        window.removeEventListener('scroll', this.handleScroll);
+        if (this.copyTimer) {
+            clearTimeout(this.copyTimer);
+        }
+    }
+
+    handleScroll() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const progress = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
+        if (Math.abs(progress - this.state.scrollProgress) >= 0.5) {
+            this.setState({ scrollProgress: progress });
+        }
+    }
+
+    handleCopyLink() {
+        if (typeof window === 'undefined' || !navigator.clipboard) return;
+        navigator.clipboard
+            .writeText(window.location.href)
+            .then(() => {
+                this.setState({ copied: true });
+                if (this.copyTimer) clearTimeout(this.copyTimer);
+                this.copyTimer = setTimeout(() => this.setState({ copied: false }), 2200);
+            })
+            .catch(() => {});
+    }
+
     render() {
         const { entry } = this.props;
+        const { scrollProgress, copied } = this.state;
 
         if (!entry || !entry.blog) {
             return (
                 <BaseLayout {...this.props.auth}>
-                    <BasePage className="blog-page" title="Post Not Found">
-                        <p>We could not find this blog post.</p>
-                        <Link href="/blog">&larr; Back to Blog</Link>
+                    <BasePage className="blog-page">
+                        <div className="blog-empty-state">
+                            <h3>Post not found</h3>
+                            <p>We could not find this article. It may have been moved or unpublished.</p>
+                            <Link href="/blog" className="blog-back-link mb-0">
+                                <ArrowLeftIcon /> Back to all articles
+                            </Link>
+                        </div>
                     </BasePage>
                 </BaseLayout>
             );
         }
 
         const { blog, author } = entry;
+        const authorName = author?.name || 'Author';
+        const formattedDate = formatBlogDate(blog.createdAt);
+        const readingTime = estimateReadingTime(blog.content);
+        const metaParts = [formattedDate, readingTime].filter(Boolean);
 
         return (
             <BaseLayout {...this.props.auth}>
-                <BasePage className="blog-page" title={blog.title}>
-                    <p className="lead">{blog.subTitle}</p>
-                    <p className="text-muted">
-                        {author?.name ? `By ${author.name}` : ''}
-                        {blog.createdAt ? ` · ${blog.createdAt.slice(0, 10)}` : ''}
-                        {Array.isArray(blog.tags) && blog.tags.length > 0
-                            ? ` · ${blog.tags.join(', ')}`
-                            : ''}
-                    </p>
-                    <hr />
+                <div className="blog-reading-progress" aria-hidden="true">
                     <div
-                        dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }}
+                        className="blog-reading-progress-bar"
+                        style={{ width: `${scrollProgress}%` }}
                     />
-                    <p className="mt-4">
-                        <Link href="/blog">&larr; Back to Blog</Link>
-                    </p>
+                </div>
+                <BasePage className="blog-page">
+                    <article className="blog-article-shell">
+                        <Link href="/blog" className="blog-back-link">
+                            <ArrowLeftIcon /> All Articles
+                        </Link>
+
+                        <header className="blog-article-header">
+                            {Array.isArray(blog.tags) && blog.tags.length > 0 && (
+                                <div className="blog-tags">
+                                    {blog.tags.map((tag, idx) => (
+                                        <span key={idx} className="blog-tag-chip">
+                                            {tag}
+                                        </span>
+                                    ))}
+                                </div>
+                            )}
+
+                            <h1 className="blog-article-title">{blog.title}</h1>
+
+                            {blog.subTitle && (
+                                <p className="blog-article-subtitle">{blog.subTitle}</p>
+                            )}
+
+                            <div className="blog-article-meta-bar">
+                                <div className="blog-author">
+                                    <span className="blog-author-avatar" aria-hidden="true">
+                                        {getAuthorInitials(authorName)}
+                                    </span>
+                                    <div className="blog-author-info">
+                                        <span className="blog-author-name">{authorName}</span>
+                                        {metaParts.length > 0 && (
+                                            <span className="blog-author-meta">
+                                                {metaParts.join(' · ')}
+                                            </span>
+                                        )}
+                                    </div>
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={this.handleCopyLink}
+                                    className={`blog-copy-btn ${copied ? 'is-copied' : ''}`}
+                                >
+                                    {copied ? (
+                                        <>
+                                            <CheckIcon /> Link copied
+                                        </>
+                                    ) : (
+                                        <>
+                                            <LinkIcon /> Copy link
+                                        </>
+                                    )}
+                                </button>
+                            </div>
+                        </header>
+
+                        <div className="blog-article-card">
+                            <div
+                                className="blog-prose"
+                                dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }}
+                            />
+                        </div>
+
+                        <footer className="blog-article-footer">
+                            <Link href="/blog" className="blog-back-link mb-0">
+                                <ArrowLeftIcon /> Back to all articles
+                            </Link>
+                            <button
+                                type="button"
+                                className="blog-top-btn"
+                                onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                            >
+                                &uarr; Back to top
+                            </button>
+                        </footer>
+                    </article>
                 </BasePage>
             </BaseLayout>
         );
