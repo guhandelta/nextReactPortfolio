@@ -66,7 +66,7 @@ class Blog extends React.Component {
 
     renderFeaturedPost(entry, idx) {
         const { blog, author } = entry;
-        const coverImage = resolveBlogCoverImage(blog);
+        const coverImage = resolveBlogCoverImage(blog, { fallbackToContent: true });
         const cardContent = (
             <>
                 {coverImage && (
@@ -112,7 +112,7 @@ class Blog extends React.Component {
 
     renderPostCard(entry, idx) {
         const { blog, author } = entry;
-        const coverImage = resolveBlogCoverImage(blog);
+        const coverImage = resolveBlogCoverImage(blog, { fallbackToContent: true });
         const cardContent = (
             <>
                 {coverImage && (

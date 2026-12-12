@@ -55,8 +55,10 @@ export const getAuthorInitials = (name) => {
 
 /**
  * Resolves a validated cover image URL from a blog object, if present.
+ * When `fallbackToContent` is true, falls back to the first safe `<img src="...">` in `blog.content`
+ * so listing cards automatically display a thumbnail without duplicating inline images on detail pages.
  */
-export const resolveBlogCoverImage = (blog) => {
+export const resolveBlogCoverImage = (blog, { fallbackToContent = false } = {}) => {
     if (!blog || typeof blog !== 'object') {
         return null;
     }
@@ -64,6 +66,12 @@ export const resolveBlogCoverImage = (blog) => {
     for (const candidate of candidates) {
         if (isSafeImageUrl(candidate)) {
             return candidate.trim();
+        }
+    }
+    if (fallbackToContent && typeof blog.content === 'string') {
+        const match = blog.content.match(/<img[^>]+src\s*=\s*["']([^"']+)["']/i);
+        if (match && isSafeImageUrl(match[1])) {
+            return match[1].trim();
         }
     }
     return null;
