@@ -2,7 +2,8 @@ import axios from 'axios';
 import Cookies from 'js-cookie';
 import { getCookieFromReq } from '../helpers/utils';
 
-const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8787').replace(/\/+$/, '');
+const DEFAULT_API_ORIGIN = 'https://portfolio-api.next-hono-redis-quicksearch.workers.dev';
+const API_ORIGIN = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_ORIGIN).replace(/\/+$/, '');
 const isLocalApi = /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(API_ORIGIN);
 
 const axiosInstance = axios.create({
