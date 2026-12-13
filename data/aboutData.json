@@ -1,0 +1,228 @@
+{
+    "fallbackProfile": {
+        "name": "Guhaprasaanth Nandagopal",
+        "headline": "Senior UI & Full-Stack Engineer building fast, dependable product interfaces.",
+        "subheadline": "9+ years crafting React, TypeScript, and Next.js frontends — alongside Node.js and Python backends — for high-trust fintech, energy, and healthcare teams.",
+        "bio": "I specialize in turning complex, data-heavy workflows into clear, responsive interfaces that teams can ship and maintain with confidence. Across nine years at companies like JP Morgan Chase, Essent Guaranty, FreeWire Technologies, Wells Fargo, and Discover, I have led UI modernization, design-system adoption, micro-frontend migrations, and full-stack analytics dashboards.",
+        "tracks": [
+            {
+                "title": "Product UI & Design Systems",
+                "summary": "Accessible, responsive React, TypeScript, and Next.js interfaces built on shared systems like MDS Web UI and Material-UI.",
+                "skills": [
+                    "React",
+                    "TypeScript",
+                    "Next.js",
+                    "MDS Web UI",
+                    "Material-UI",
+                    "Accessibility"
+                ]
+            },
+            {
+                "title": "State, Testing & Scale",
+                "summary": "Predictable state with TanStack Query & Redux Toolkit, Webpack 5 Module Federation micro-frontends, and RTL/Cypress suites.",
+                "skills": [
+                    "TanStack Query",
+                    "Redux Toolkit",
+                    "Module Federation",
+                    "RTL",
+                    "Cypress",
+                    "Jest"
+                ]
+            },
+            {
+                "title": "Full-Stack & Data Visualization",
+                "summary": "Interactive analytics with D3.js, Chart.js, and ECharts backed by Node.js, GraphQL, Python Flask/Django, and Cloudflare Workers.",
+                "skills": [
+                    "Node.js",
+                    "Python",
+                    "GraphQL",
+                    "D3.js / ECharts",
+                    "AWS & Azure",
+                    "Workers"
+                ]
+            }
+        ],
+        "nowItems": [
+            {
+                "category": "building",
+                "label": "Customer Teller Express (CTLX) at JP Morgan Chase",
+                "detail": "Building performant React, TypeScript, and MDS Web UI workflows with TanStack Query server-state optimization and React Testing Library coverage."
+            },
+            {
+                "category": "exploring",
+                "label": "Edge-native portfolio & Workers AI",
+                "detail": "Evolving this Next.js 16 portfolio on Cloudflare Workers, D1, KV caching, and streaming AI endpoints."
+            },
+            {
+                "category": "filming",
+                "label": "UI architecture & Python walkthroughs (@guhandelta)",
+                "detail": "Sharing practical deep dives on React architecture, state management tradeoffs, and Python backends on YouTube.",
+                "url": "https://www.youtube.com/@guhandelta"
+            }
+        ],
+        "socials": [
+            {
+                "label": "LinkedIn",
+                "url": "https://www.linkedin.com/in/guhaprasaanthnandagopal/",
+                "handle": "guhaprasaanthnandagopal"
+            },
+            {
+                "label": "GitHub",
+                "url": "https://github.com/guhandelta",
+                "handle": "guhandelta"
+            },
+            {
+                "label": "Medium",
+                "url": "https://medium.com/@guhaprasaanth",
+                "handle": "@guhaprasaanth"
+            },
+            {
+                "label": "DZone",
+                "url": "https://dzone.com/users/5292216/guhaprasaanth.html",
+                "handle": "guhaprasaanth"
+            },
+            {
+                "label": "YouTube",
+                "url": "https://www.youtube.com/@guhandelta",
+                "handle": "@guhandelta"
+            }
+        ],
+        "openTo": "Open to Senior/Staff UI Engineering, Frontend Architecture, and Full-Stack (TypeScript + Python) roles, advisory, and collaborations (Charlotte, NC · US Eastern Time)."
+    },
+    "hero": {
+        "portrait": {
+            "src": "/images/guha-profile.jpg",
+            "alt": "Guhaprasaanth Nandagopal"
+        },
+        "location": "Charlotte, NC · US Eastern Time",
+        "primaryCta": {
+            "label": "Say Hello",
+            "href": "mailto:guhan.delta@gmail.com"
+        }
+    },
+    "certifications": {
+        "label": "Certifications & Credentials",
+        "ariaLabel": "Certifications and Education",
+        "items": [
+            {
+                "name": "AWS Certified Developer",
+                "issuer": "Associate · Amazon Web Services",
+                "icon": "/images/certs/aws-developer-associate.png"
+            },
+            {
+                "name": "Certified UI / UX Designer",
+                "issuer": "Meta",
+                "icon": "/images/certs/meta-ui-ux-designer.png"
+            },
+            {
+                "name": "UX Design Certificate",
+                "issuer": "Google · Coursera",
+                "icon": "/images/certs/google-ux-design.png"
+            },
+            {
+                "name": "AI Professional Certificate",
+                "issuer": "Google",
+                "icon": "/images/certs/google-ai-professional.png"
+            },
+            {
+                "name": "Basic Chef Fluency",
+                "issuer": "Progress Chef",
+                "icon": "/images/certs/chef-fluency-basic.png"
+            }
+        ],
+        "education": {
+            "label": "Education:",
+            "summary": "M.S. IT Management (Campbellsville University) · M.S. Computer Science (Marshall University) · B.E. Computer Science & Engineering"
+        }
+    },
+    "sections": {
+        "focusTitle": "What I Focus On",
+        "principlesTitle": "How I Work & Make Tradeoffs",
+        "impactTitle": "High-Impact Experience & Proof",
+        "impactLink": {
+            "href": "/portfolios",
+            "label": "Full project archive"
+        },
+        "currentFocusTitle": "Current Focus & Availability"
+    },
+    "workPrinciples": [
+        {
+            "title": "Right-Sized State & Server Data",
+            "detail": "Separate server cache from UI state—using TanStack Query to cut redundant API traffic and Redux Toolkit when complex client workflows need predictable transitions."
+        },
+        {
+            "title": "Testing That Unblocks Releases",
+            "detail": "Test user-visible behavior with React Testing Library, Jest, and Cypress E2E coverage so teams ship to AWS and Azure with confidence."
+        },
+        {
+            "title": "Incremental Modernization",
+            "detail": "Ship value early through phased migrations—proven across JSTL-to-React/TS, SPA-to-Next.js, and monolith-to-Module Federation micro-frontends."
+        },
+        {
+            "title": "Bridging Design & Engineering",
+            "detail": "Formal UX training (Meta & Google UX) helps me partner early with designers on accessibility while keeping REST, GraphQL, and Python/Node contracts clean."
+        }
+    ],
+    "impactHighlights": [
+        {
+            "org": "JP Morgan Chase",
+            "role": "Sr Software Developer · Oct 2025 – Present",
+            "summary": "Building the Customer Teller Express (CTLX) UI with React, TypeScript, and MDS Web UI—optimizing server-state sync with TanStack Query and hardening releases with React Testing Library."
+        },
+        {
+            "org": "Essent Guaranty",
+            "role": "Sr Software Developer · Dec 2023 – Sep 2025",
+            "summary": "Owned the mortgage insurance portal UI in React, Material-UI, and Redux Toolkit with predictable state architecture and RTL unit tests for Azure deployments."
+        },
+        {
+            "org": "FreeWire Technologies",
+            "role": "Sr Software Developer · Dec 2022 – Dec 2023",
+            "summary": "Migrated the Asset Management Platform from a React monolith to Next.js and Webpack 5 Module Federation micro-frontends on AWS with RTL and Cypress E2E testing."
+        },
+        {
+            "org": "Wells Fargo, AT&T, Discover, Barclaycard & Cigna",
+            "role": "Lead UI & Full-Stack Consultant · Apr 2018 – Nov 2022",
+            "summary": "Migrated brokerage UIs from JSTL to React/TS + AWS Lambda Node.js (Wells Fargo); built real-time analytics dashboards with Chart.js, D3.js, ECharts, GraphQL, and Python Flask."
+        }
+    ],
+    "outsideOfCode": {
+        "title": "Outside of Code",
+        "paragraphs": [
+            {
+                "prefix": "I'm based in ",
+                "highlight": "Charlotte, NC (US Eastern Time)",
+                "suffix": ", which makes collaborating across US and European time zones easy."
+            },
+            {
+                "prefix": "Most mornings start with a jog and yoga or meditation to stay clear-headed, and on weekends a good hike through the woods is my favorite way to recharge and appreciate nature."
+            }
+        ],
+        "chips": [
+            "Morning Jogging",
+            "Yoga & Meditation",
+            "Woodland Hiking"
+        ]
+    },
+    "contact": {
+        "title": "Let's Build Something Useful",
+        "description": "Whether you're hiring for a Senior/Staff UI or Full-Stack role, modernizing a complex frontend, or just want to swap notes on React, TypeScript, and Python, I'd love to hear from you.",
+        "email": {
+            "label": "guhan.delta@gmail.com",
+            "href": "mailto:guhan.delta@gmail.com"
+        },
+        "internalLinks": [
+            {
+                "href": "/portfolios",
+                "label": "Explore Projects"
+            },
+            {
+                "href": "/blog",
+                "label": "Read Blog"
+            },
+            {
+                "href": "/cv",
+                "label": "View CV"
+            }
+        ]
+    }
+}
