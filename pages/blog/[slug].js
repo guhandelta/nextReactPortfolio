@@ -10,6 +10,7 @@ import {
     getAuthorInitials,
     resolveBlogCoverImage,
 } from '../../helpers/blogUtils';
+import { isAdminUser } from '../../helpers/authUtils';
 import ImageLightbox from '../../components/blog/ImageLightbox';
 
 const ArrowLeftIcon = () => (
@@ -156,6 +157,7 @@ class BlogDetail extends React.Component {
         }
 
         const { blog, author } = entry;
+        const isAdmin = Boolean(this.props.auth?.isAuthenticated && isAdminUser(this.props.auth?.user));
         const authorName = author?.name || 'Author';
         const formattedDate = formatBlogDate(blog.createdAt);
         const readingTime = estimateReadingTime(blog.content);
@@ -212,21 +214,31 @@ class BlogDetail extends React.Component {
                                     </div>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={this.handleCopyLink}
-                                    className={`blog-copy-btn ${copied ? 'is-copied' : ''}`}
-                                >
-                                    {copied ? (
-                                        <>
-                                            <CheckIcon /> Link copied
-                                        </>
-                                    ) : (
-                                        <>
-                                            <LinkIcon /> Copy link
-                                        </>
+                                <div className="d-flex align-items-center gap-2">
+                                    {isAdmin && blog.id && (
+                                        <Link
+                                            href={`/blogs/${blog.id}/edit`}
+                                            className="blog-copy-btn"
+                                        >
+                                            Edit post
+                                        </Link>
                                     )}
-                                </button>
+                                    <button
+                                        type="button"
+                                        onClick={this.handleCopyLink}
+                                        className={`blog-copy-btn ${copied ? 'is-copied' : ''}`}
+                                    >
+                                        {copied ? (
+                                            <>
+                                                <CheckIcon /> Link copied
+                                            </>
+                                        ) : (
+                                            <>
+                                                <LinkIcon /> Copy link
+                                            </>
+                                        )}
+                                    </button>
+                                </div>
                             </div>
                         </header>
 

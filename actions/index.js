@@ -118,6 +118,43 @@ export const getUserBlogs = async (req) => {
         .catch(rejectPromise);
 };
 
+/**
+ * Creates a new blog post (`POST /api/v1/blogs`, admin JWT required).
+ * Defaults to `status: 'draft'` unless `blogData.status === 'published'`.
+ *
+ * @param {{ title: string, subTitle: string, content: string, tags?: string[], status?: 'draft'|'published' }} blogData
+ */
+export const createBlog = async (blogData) => {
+    return await axiosInstance
+        .post('blogs', blogData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Partially updates a blog post (`PATCH /api/v1/blogs/:id`, admin JWT required).
+ * Auto-generates a unique slug server-side the first time a draft transitions to `'published'`.
+ *
+ * @param {string} id - Blog UUID.
+ * @param {Record<string, unknown>} blogData - Fields to update (at least one required).
+ */
+export const updateBlog = async (id, blogData) => {
+    return await axiosInstance
+        .patch(`blogs/${encodeURIComponent(id)}`, blogData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Soft-deletes a blog post (`PATCH /api/v1/blogs/:id` with `{ status: 'deleted' }`).
+ * The Workers API uses soft deletion so deleted slugs are excluded from both public and `/blogs/me` queries.
+ *
+ * @param {string} id - Blog UUID.
+ */
+export const deleteBlog = async (id) => {
+    return await updateBlog(id, { status: 'deleted' });
+};
+
 export const uploadBlogImage = async (file) => {
     const formData = new FormData();
     formData.append('file', file);

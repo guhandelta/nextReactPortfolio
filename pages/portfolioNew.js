@@ -1,20 +1,18 @@
 import React from 'react';
+import Link from 'next/link';
+import Router from 'next/router';
 import BaseLayout from '../components/layouts/BaseLayout';
 import BasePage from '../components/BasePage';
 import withAuth from '../components/hoc/withAuth';
-import Router from 'next/router';
-import PortfolioCreateForm from '../components/portfolios/PortfolioCreateForm';
+import PortfolioCreateForm, {
+    buildPortfolioPayload,
+} from '../components/portfolios/PortfolioCreateForm';
 import { createPortfolio } from '../actions';
-import { Row, Col } from 'reactstrap';
 
-function formatDateForApi(value) {
-    if (!value) return null;
-    if (value instanceof Date && !Number.isNaN(value.getTime())) {
-        return value.toISOString().slice(0, 10);
-    }
-    return String(value).trim() || null;
-}
-
+/**
+ * Admin portfolio creation page (`/portfolioNew`, gated by `withAuth('admin')`).
+ * Persists new engagements via `POST /api/v1/portfolios` and navigates to the created detail page.
+ */
 class PortfolioNew extends React.Component {
     constructor(props) {
         super(props);
@@ -24,25 +22,15 @@ class PortfolioNew extends React.Component {
         this.savePortfolio = this.savePortfolio.bind(this);
     }
 
-    savePortfolio(portfolioData, { setSubmitting }) {
+    savePortfolio(values, { setSubmitting }) {
         setSubmitting(true);
-
-        const payload = {
-            title: portfolioData.title,
-            company: portfolioData.company,
-            companyWebsite: portfolioData.companyWebsite || '',
-            location: portfolioData.location,
-            jobTitle: portfolioData.jobTitle,
-            description: portfolioData.description,
-            startDate: formatDateForApi(portfolioData.startDate),
-            endDate: formatDateForApi(portfolioData.endDate),
-        };
+        const payload = buildPortfolioPayload(values);
 
         createPortfolio(payload)
-            .then(() => {
+            .then((created) => {
                 setSubmitting(false);
                 this.setState({ error: undefined });
-                Router.push('/portfolios');
+                Router.push(created?.id ? `/portfolio/${created.id}` : '/portfolios');
             })
             .catch((err) => {
                 const error = err?.message || err?.error || 'Server Error!';
@@ -55,12 +43,23 @@ class PortfolioNew extends React.Component {
         const { error } = this.state;
         return (
             <BaseLayout {...this.props.auth}>
-                <BasePage className="portfolio-create-page" title="Create New Portfolio">
-                    <Row>
-                        <Col md="6">
-                            <PortfolioCreateForm error={error} onSubmit={this.savePortfolio} />
-                        </Col>
-                    </Row>
+                <BasePage className="admin-page">
+                    <div className="admin-shell">
+                        <div className="admin-top-bar">
+                            <Link href="/portfolios" className="admin-back-link">
+                                &larr; Back to Portfolios
+                            </Link>
+                        </div>
+                        <header className="admin-header">
+                            <h1>Create New Portfolio Entry</h1>
+                            <p>Add a new role or project to your Cloudflare D1 portfolio archive.</p>
+                        </header>
+                        <PortfolioCreateForm
+                            error={error}
+                            onSubmit={this.savePortfolio}
+                            submitLabel="Create Portfolio"
+                        />
+                    </div>
                 </BasePage>
             </BaseLayout>
         );

@@ -29,7 +29,14 @@ const ArrowRightIcon = () => (
 
 const MAX_VISIBLE_TECH = 4;
 
-const PortfolioCard = ({ portfolio }) => {
+/**
+ * Summary card for a single portfolio engagement on `/portfolios`.
+ * When `isAdmin` is true, renders separate Edit/Delete controls outside the `<Link>`
+ * wrapper so admin actions never trigger card navigation.
+ *
+ * @param {{ portfolio: Record<string, any>, isAdmin?: boolean, onDelete?: (portfolio: any) => void }} props
+ */
+const PortfolioCard = ({ portfolio, isAdmin = false, onDelete }) => {
     if (!portfolio) return null;
 
     const startLabel = formatMonthYear(portfolio.startDate);
@@ -40,56 +47,83 @@ const PortfolioCard = ({ portfolio }) => {
     const extraTechCount = techStack.length - visibleTech.length;
     const highlightsCount = Array.isArray(portfolio.highlights) ? portfolio.highlights.length : 0;
 
+    const handleDeleteClick = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (onDelete) {
+            onDelete(portfolio);
+        }
+    };
+
     return (
-        <Link href={`/portfolio/${portfolio.id}`} className="portfolio-card-link">
-            <article className="portfolio-card">
-                <div className="portfolio-card-top">
-                    <span className="portfolio-card-role">
-                        {portfolio.jobTitle || portfolio.title}
-                    </span>
-                    {dateRange && <span className="portfolio-card-date">{dateRange}</span>}
-                </div>
-
-                <h3 className="portfolio-card-company">{portfolio.company}</h3>
-
-                {portfolio.location && (
-                    <div className="portfolio-card-location">
-                        <MapPinIcon />
-                        <span>{portfolio.location}</span>
+        <div className="portfolio-card-wrap">
+            <Link href={`/portfolio/${portfolio.id}`} className="portfolio-card-link">
+                <article className="portfolio-card">
+                    <div className="portfolio-card-top">
+                        <span className="portfolio-card-role">
+                            {portfolio.jobTitle || portfolio.title}
+                        </span>
+                        {dateRange && <span className="portfolio-card-date">{dateRange}</span>}
                     </div>
-                )}
 
-                <p className="portfolio-card-summary">
-                    {portfolio.summary || portfolio.description}
-                </p>
+                    <h3 className="portfolio-card-company">{portfolio.company}</h3>
 
-                {visibleTech.length > 0 && (
-                    <div className="portfolio-card-tech">
-                        {visibleTech.map((tech, idx) => (
-                            <span key={idx} className="portfolio-card-chip">
-                                {tech}
-                            </span>
-                        ))}
-                        {extraTechCount > 0 && (
-                            <span className="portfolio-card-chip is-more">
-                                +{extraTechCount}
-                            </span>
-                        )}
+                    {portfolio.location && (
+                        <div className="portfolio-card-location">
+                            <MapPinIcon />
+                            <span>{portfolio.location}</span>
+                        </div>
+                    )}
+
+                    <p className="portfolio-card-summary">
+                        {portfolio.summary || portfolio.description}
+                    </p>
+
+                    {visibleTech.length > 0 && (
+                        <div className="portfolio-card-tech">
+                            {visibleTech.map((tech, idx) => (
+                                <span key={idx} className="portfolio-card-chip">
+                                    {tech}
+                                </span>
+                            ))}
+                            {extraTechCount > 0 && (
+                                <span className="portfolio-card-chip is-more">
+                                    +{extraTechCount}
+                                </span>
+                            )}
+                        </div>
+                    )}
+
+                    <div className="portfolio-card-footer">
+                        <span className="portfolio-card-meta">
+                            {highlightsCount > 0
+                                ? `${highlightsCount} key highlight${highlightsCount > 1 ? 's' : ''}`
+                                : portfolio.title}
+                        </span>
+                        <span className="portfolio-card-cta">
+                            View details <ArrowRightIcon />
+                        </span>
                     </div>
-                )}
-
-                <div className="portfolio-card-footer">
-                    <span className="portfolio-card-meta">
-                        {highlightsCount > 0
-                            ? `${highlightsCount} key highlight${highlightsCount > 1 ? 's' : ''}`
-                            : portfolio.title}
-                    </span>
-                    <span className="portfolio-card-cta">
-                        View details <ArrowRightIcon />
-                    </span>
+                </article>
+            </Link>
+            {isAdmin && (
+                <div className="portfolio-card-admin">
+                    <Link
+                        href={`/portfolio/${portfolio.id}/edit`}
+                        className="admin-inline-btn"
+                    >
+                        Edit
+                    </Link>
+                    <button
+                        type="button"
+                        onClick={handleDeleteClick}
+                        className="admin-inline-btn is-danger"
+                    >
+                        Delete
+                    </button>
                 </div>
-            </article>
-        </Link>
+            )}
+        </div>
     );
 };
 

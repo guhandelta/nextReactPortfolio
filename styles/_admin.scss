@@ -1,0 +1,486 @@
+// ============================================================================
+// Admin Studio, Blog Editor & Portfolio CRUD — Calm, Low-Glare Palette
+// ============================================================================
+$adm-bg: #e6e9ef;
+$adm-surface: #f4f5f8;
+$adm-input-bg: #fafbfc;
+$adm-ink: #1e293b;
+$adm-body: #3e4c5e;
+$adm-muted: #5d6c80;
+$adm-border: rgba(30, 41, 59, 0.12);
+$adm-accent: #4c52a8;
+$adm-accent-soft: #e5e7f6;
+$adm-danger: #b91c1c;
+$adm-danger-soft: #fee2e2;
+$adm-gold: #d4a64a;
+$adm-teal: #2a9d8f;
+
+.admin-page {
+  min-height: 100vh;
+  padding: 128px 0 92px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
+    radial-gradient(circle at 88% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    $adm-bg;
+  color: $adm-ink;
+
+  .admin-shell {
+    max-width: 960px;
+    margin: 0 auto;
+  }
+
+  .admin-top-bar {
+    margin-bottom: 20px;
+  }
+
+  .admin-back-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: $adm-body;
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    padding: 7px 15px;
+    border-radius: 999px;
+    text-decoration: none;
+
+    &:hover {
+      color: $adm-accent;
+      border-color: rgba(76, 82, 168, 0.35);
+    }
+  }
+
+  .admin-header {
+    margin-bottom: 24px;
+
+    &.admin-header-split {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    h1 {
+      font-size: clamp(1.7rem, 3vw, 2.25rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: $adm-ink;
+      margin: 6px 0 6px;
+    }
+
+    p {
+      color: $adm-muted;
+      margin: 0;
+      font-size: 0.96rem;
+    }
+  }
+
+  .admin-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: $adm-accent;
+    background: $adm-accent-soft;
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  .admin-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .admin-btn-primary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: $adm-accent;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 9px 18px;
+    border-radius: 10px;
+    text-decoration: none;
+    border: none;
+
+    &:hover {
+      background: #3d4396;
+      color: #ffffff;
+    }
+  }
+
+  .admin-btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: $adm-surface;
+    color: $adm-ink;
+    border: 1px solid $adm-border;
+    font-weight: 600;
+    font-size: 0.88rem;
+    padding: 9px 16px;
+    border-radius: 10px;
+    text-decoration: none;
+
+    &:hover {
+      border-color: rgba(76, 82, 168, 0.35);
+      color: $adm-accent;
+    }
+  }
+
+  // Filter Pills
+  .admin-filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+
+  .admin-filter-pill {
+    appearance: none;
+    border: 1px solid $adm-border;
+    background: $adm-surface;
+    color: $adm-body;
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 7px 15px;
+    border-radius: 999px;
+    cursor: pointer;
+
+    &.is-active {
+      background: #2c3e50;
+      border-color: #2c3e50;
+      color: #ffffff;
+    }
+  }
+
+  // Dashboard List
+  .admin-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .admin-list-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    border-radius: 16px;
+    padding: 20px 24px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  .admin-list-main {
+    flex: 1 1 360px;
+    min-width: 0;
+  }
+
+  .admin-list-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .admin-status-badge {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 999px;
+
+    &.is-published {
+      background: rgba(42, 157, 143, 0.14);
+      color: #0f766e;
+    }
+
+    &.is-draft {
+      background: rgba(212, 166, 74, 0.18);
+      color: #855e14;
+    }
+  }
+
+  .admin-list-date {
+    font-size: 0.8rem;
+    color: $adm-muted;
+  }
+
+  .admin-list-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: $adm-ink;
+    margin: 0 0 4px;
+  }
+
+  .admin-list-subtitle {
+    font-size: 0.88rem;
+    color: $adm-body;
+    margin: 0;
+  }
+
+  .admin-list-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  // Form & Editor Card
+  .admin-form-card {
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    border-radius: 18px;
+    padding: 28px 32px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+
+    @media (max-width: 767px) {
+      padding: 20px 18px;
+    }
+
+    label {
+      font-weight: 600;
+      font-size: 0.88rem;
+      color: $adm-ink;
+    }
+
+    .form-control,
+    .form-select {
+      background: $adm-input-bg;
+      border-color: $adm-border;
+      color: $adm-ink;
+
+      &:focus {
+        border-color: $adm-accent;
+        box-shadow: 0 0 0 3px rgba(76, 82, 168, 0.14);
+      }
+    }
+  }
+
+  .admin-editor-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 18px 0 12px;
+  }
+
+  .admin-editor-tabs {
+    display: inline-flex;
+    background: $adm-bg;
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid $adm-border;
+  }
+
+  .admin-tab-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: $adm-body;
+    font-family: inherit;
+    font-size: 0.83rem;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 7px;
+    cursor: pointer;
+
+    &.is-active {
+      background: $adm-surface;
+      color: $adm-accent;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+  }
+
+  .admin-snippet-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .admin-snippet-btn {
+    appearance: none;
+    background: $adm-input-bg;
+    border: 1px solid $adm-border;
+    color: $adm-body;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+
+    &:hover {
+      border-color: $adm-accent;
+      color: $adm-accent;
+      background: $adm-accent-soft;
+    }
+  }
+
+  .admin-code-textarea {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-size: 0.9rem;
+    line-height: 1.6;
+  }
+
+  .admin-preview-pane {
+    background: #ffffff;
+    border: 1px solid $adm-border;
+    border-radius: 12px;
+    padding: 24px 28px;
+    min-height: 260px;
+    margin-bottom: 16px;
+  }
+
+  .admin-form-actions {
+    margin-top: 22px;
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .admin-empty-card {
+    text-align: center;
+    background: $adm-surface;
+    border: 1px dashed rgba(30, 41, 59, 0.2);
+    border-radius: 18px;
+    padding: 48px 24px;
+
+    h2 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    p {
+      color: $adm-muted;
+      margin-bottom: 20px;
+    }
+  }
+}
+
+// Shared Admin Controls Used Across /portfolios, /portfolio/[id], and /blog
+.admin-hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+}
+
+.admin-hero-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #d4a64a;
+  color: #1b2838 !important;
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 8px 16px;
+  border-radius: 999px;
+  text-decoration: none;
+
+  &:hover {
+    background: #e2b55b;
+  }
+
+  &.is-outline {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff !important;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+
+    &:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+  }
+}
+
+.portfolio-card-wrap {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+
+  .portfolio-card-link {
+    flex: 1 1 auto;
+  }
+}
+
+.portfolio-card-admin {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding: 8px 4px 0;
+}
+
+.admin-inline-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: $adm-body;
+  background: $adm-surface;
+  border: 1px solid $adm-border;
+  padding: 5px 12px;
+  border-radius: 8px;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover {
+    color: $adm-accent;
+    border-color: rgba(76, 82, 168, 0.35);
+    background: $adm-accent-soft;
+  }
+
+  &.is-danger {
+    color: $adm-danger;
+
+    &:hover {
+      background: $adm-danger-soft;
+      border-color: rgba(185, 28, 28, 0.35);
+    }
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.admin-btn-danger-outline {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: transparent;
+  color: $adm-danger;
+  border: 1px solid rgba(185, 28, 28, 0.32);
+  font-family: inherit;
+  font-weight: 600;
+  font-size: 0.88rem;
+  padding: 9px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+
+  &:hover {
+    background: $adm-danger-soft;
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}

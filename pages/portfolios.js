@@ -1,8 +1,10 @@
 import React from 'react';
+import Link from 'next/link';
 import BaseLayout from '../components/layouts/BaseLayout';
 import BasePage from '../components/BasePage';
 import PortfolioCard from '../components/portfolios/PortfolioCard';
-import { getPortfolios } from '../actions';
+import { getPortfolios, deletePortfolio } from '../actions';
+import { isAdminUser } from '../helpers/authUtils';
 
 class Portfolios extends React.Component {
     static async getInitialProps() {
@@ -23,7 +25,30 @@ class Portfolios extends React.Component {
         super(props);
         this.state = {
             selectedTech: 'All',
+            portfolios: Array.isArray(props.portfolios) ? props.portfolios : [],
+            actionError: null,
         };
+        this.handleDeletePortfolio = this.handleDeletePortfolio.bind(this);
+    }
+
+    async handleDeletePortfolio(portfolio) {
+        if (!portfolio?.id) return;
+        const confirmed = window.confirm(
+            `Delete "${portfolio.company} — ${portfolio.jobTitle || portfolio.title}"? This cannot be undone.`
+        );
+        if (!confirmed) return;
+
+        try {
+            await deletePortfolio(portfolio.id);
+            this.setState((prev) => ({
+                portfolios: prev.portfolios.filter((p) => p.id !== portfolio.id),
+                actionError: null,
+            }));
+        } catch (err) {
+            this.setState({
+                actionError: err?.message || 'Failed to delete portfolio entry.',
+            });
+        }
     }
 
     getTopTechFilters(portfolios) {
@@ -46,8 +71,9 @@ class Portfolios extends React.Component {
     }
 
     render() {
-        const { portfolios = [], loadError } = this.props;
-        const { selectedTech } = this.state;
+        const { loadError, auth } = this.props;
+        const { selectedTech, portfolios, actionError } = this.state;
+        const isAdmin = Boolean(auth?.isAuthenticated && isAdminUser(auth?.user));
 
         const techFilters = this.getTopTechFilters(portfolios);
         const filtered =
@@ -83,6 +109,13 @@ class Portfolios extends React.Component {
                                         cloud migrations shipped across fintech, healthcare,
                                         enterprise, and research teams.
                                     </p>
+                                    {isAdmin && (
+                                        <div className="admin-hero-actions">
+                                            <Link href="/portfolioNew" className="admin-hero-btn">
+                                                + New Portfolio Entry
+                                            </Link>
+                                        </div>
+                                    )}
                                 </div>
                                 {portfolios.length > 0 && (
                                     <div className="portfolio-hero-stats">
@@ -124,6 +157,12 @@ class Portfolios extends React.Component {
                             </div>
                         )}
 
+                        {actionError && (
+                            <div className="alert alert-danger mb-4" role="alert">
+                                {actionError}
+                            </div>
+                        )}
+
                         {loadError ? (
                             <div className="portfolio-empty-state">
                                 <h3>Portfolios Unavailable</h3>
@@ -152,6 +191,8 @@ class Portfolios extends React.Component {
                                     <PortfolioCard
                                         key={portfolio.id || index}
                                         portfolio={portfolio}
+                                        isAdmin={isAdmin}
+                                        onDelete={this.handleDeletePortfolio}
                                     />
                                 ))}
                             </div>

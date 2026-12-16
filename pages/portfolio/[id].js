@@ -1,11 +1,12 @@
 import React from 'react';
 import Link from 'next/link';
+import Router, { withRouter } from 'next/router';
 import { Row, Col } from 'reactstrap';
-import { withRouter } from 'next/router';
 import BaseLayout from '../../components/layouts/BaseLayout';
 import BasePage from '../../components/BasePage';
-import { getPortfolioById, getPortfolios } from '../../actions';
+import { getPortfolioById, getPortfolios, deletePortfolio } from '../../actions';
 import { isSafeHttpUrl } from '../../helpers/utils';
+import { isAdminUser } from '../../helpers/authUtils';
 
 const MONTHS = [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ];
 
@@ -130,8 +131,39 @@ class Portfolio extends React.Component {
         return { portfolio, prevPortfolio, nextPortfolio };
     }
 
+    constructor( props ) {
+        super( props );
+        this.state = {
+            deleting: false,
+            deleteError: null,
+        };
+        this.handleDelete = this.handleDelete.bind( this );
+    }
+
+    async handleDelete() {
+        const { portfolio } = this.props;
+        if ( !portfolio?.id ) return;
+        const confirmed = window.confirm(
+            `Delete "${ portfolio.company } — ${ portfolio.jobTitle || portfolio.title }"? This cannot be undone.`
+        );
+        if ( !confirmed ) return;
+
+        this.setState( { deleting: true, deleteError: null } );
+        try {
+            await deletePortfolio( portfolio.id );
+            Router.push( '/portfolios' );
+        } catch ( err ) {
+            this.setState( {
+                deleting: false,
+                deleteError: err?.message || 'Failed to delete portfolio entry.',
+            } );
+        }
+    }
+
     render() {
-        const { portfolio, prevPortfolio, nextPortfolio } = this.props;
+        const { portfolio, prevPortfolio, nextPortfolio, auth } = this.props;
+        const { deleting, deleteError } = this.state;
+        const isAdmin = Boolean( auth?.isAuthenticated && isAdminUser( auth?.user ) );
 
         if ( !portfolio ) {
             const descriptionParagraphs = ( portfolio.description || '' )
@@ -313,7 +345,30 @@ class Portfolio extends React.Component {
                                             <Link href="/portfolios" className="pd-btn-outline">
                                                 <ArrowLeftIcon /> Browse All Experience
                                             </Link>
+                                            { isAdmin && (
+                                                <>
+                                                    <Link
+                                                        href={ `/portfolio/${ portfolio.id }/edit` }
+                                                        className="pd-btn-outline"
+                                                    >
+                                                        Edit Entry
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={ this.handleDelete }
+                                                        disabled={ deleting }
+                                                        className="admin-btn-danger-outline"
+                                                    >
+                                                        { deleting ? 'Deleting...' : 'Delete Entry' }
+                                                    </button>
+                                                </>
+                                            ) }
                                         </div>
+                                        { deleteError && (
+                                            <p className="text-danger small mt-2 mb-0">
+                                                { deleteError }
+                                            </p>
+                                        ) }
                                     </section>
                                 </aside>
                             </Col>

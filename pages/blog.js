@@ -9,6 +9,7 @@ import {
     getAuthorInitials,
     resolveBlogCoverImage,
 } from '../helpers/blogUtils';
+import { isAdminUser } from '../helpers/authUtils';
 
 const ArrowRightIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -159,8 +160,9 @@ class Blog extends React.Component {
     }
 
     render() {
-        const { blogs = [] } = this.props;
+        const { blogs = [], auth } = this.props;
         const { selectedTag, searchQuery } = this.state;
+        const isAdmin = Boolean(auth?.isAuthenticated && isAdminUser(auth?.user));
 
         const validEntries = Array.isArray(blogs) ? blogs.filter((entry) => entry && entry.blog) : [];
         const allTags = Array.from(
@@ -200,6 +202,19 @@ class Blog extends React.Component {
                                 <p className="blog-hero-subtitle">
                                     Deep dives on software architecture, web systems, and ideas worth sharing.
                                 </p>
+                                {isAdmin && (
+                                    <div className="admin-hero-actions">
+                                        <Link href="/blogs/new" className="admin-hero-btn">
+                                            + Write Post
+                                        </Link>
+                                        <Link
+                                            href="/blogs/dashboard"
+                                            className="admin-hero-btn is-outline"
+                                        >
+                                            Manage Blogs
+                                        </Link>
+                                    </div>
+                                )}
                             </div>
                             {validEntries.length > 0 && (
                                 <div className="blog-hero-stats">

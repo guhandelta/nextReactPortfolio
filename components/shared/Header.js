@@ -10,6 +10,7 @@ import {
     NavLink
     } from 'reactstrap';
 import auth0 from '../../services/auth0';
+import { isAdminUser } from '../../helpers/authUtils';
 
 const BstrNavLink = (props) => {
     const { route, title } = props;  //  .Login} 
@@ -51,6 +52,7 @@ export default class Example extends React.Component {
     render() {
 
       const { isAuthenticated, user, className } = this.props;
+      const isAdmin = Boolean(isAuthenticated && isAdminUser(user));
 
     return (
         <div>
@@ -75,6 +77,11 @@ export default class Example extends React.Component {
               <NavItem  className="port-navbar-item">
                 <BstrNavLink route="/cv" title="CV" />     
               </NavItem>
+              { isAdmin &&
+                <NavItem className="port-navbar-item">
+                  <BstrNavLink route="/blogs/dashboard" title="Admin" />
+                </NavItem>
+              }
               { !isAuthenticated &&
                 <NavItem  className="port-navbar-item">
                   <Login />     
