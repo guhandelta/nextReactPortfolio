@@ -12,7 +12,11 @@
     "dev:legacy": "node server/index.js",
     "build": "next build",
     "start": "next start -p 4000",
-    "start:legacy": "NODE_ENV=production node server/index.js"
+    "start:legacy": "NODE_ENV=production node server/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:e2e": "vitest run --config vitest.e2e.config.mjs"
   },
   "keywords": [],
   "author": "Guhaprasaanth Nandagopal",
@@ -41,5 +45,15 @@
   },
   "optionalDependencies": {
     "win-node-env": "^0.4.0"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@vitejs/plugin-react": "^6.3.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^29.1.1",
+    "vite": "^8.4.4",
+    "vitest": "^5.1.2"
   }
 }

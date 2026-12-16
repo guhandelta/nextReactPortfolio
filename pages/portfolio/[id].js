@@ -166,12 +166,7 @@ class Portfolio extends React.Component {
         const isAdmin = Boolean( auth?.isAuthenticated && isAdminUser( auth?.user ) );
 
         if ( !portfolio ) {
-            const descriptionParagraphs = ( portfolio.description || '' )
-            .split( /\n{2,}/ )
-            .map( ( p ) => p.trim() )
-            .filter( Boolean );
-
-        return (
+            return (
                 <BaseLayout { ...this.props.auth }>
                     <BasePage className="portfolio-detail-page">
                         <div className="pd-shell">
