@@ -16,8 +16,8 @@ function formatMonthYear(dateStr) {
 
 const LOCAL_COMPANY_LOGOS = [
     { match: /jpmorgan|chase/i, path: '/images/logos/jpmorganchase.svg' },
-    { match: /essent/i, path: '/images/logos/essent.svg' },
-    { match: /freewire/i, path: '/images/logos/freewire.svg' },
+    { match: /essent/i, path: '/images/logos/essent.png' },
+    { match: /freewire/i, path: '/images/logos/freewire.png' },
     { match: /wellsfargo|wells\s+fargo/i, path: '/images/logos/wellsfargo.svg' },
     { match: /att\.com|\bat&t\b/i, path: '/images/logos/att.svg' },
     { match: /discover/i, path: '/images/logos/discover.svg' },
