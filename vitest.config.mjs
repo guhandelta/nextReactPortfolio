@@ -42,6 +42,7 @@ export default defineConfig({
                 'components/hoc/withAuth.js',
                 'components/portfolios/PortfolioCard.js',
                 'components/portfolios/PortfolioCreateForm.js',
+                'components/blog/BlogComments.js',
                 'components/blog/BlogEditorForm.js',
                 'pages/blogs/dashboard.js',
                 'pages/blogs/new.js',

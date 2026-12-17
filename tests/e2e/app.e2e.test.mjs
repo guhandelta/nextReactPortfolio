@@ -88,6 +88,7 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         expect(articleRes.status).toBe(200);
         const articleHtml = await articleRes.text();
         expect(articleHtml).toContain('/images/blog/a11y-curb-cut.jpg');
+        expect(articleHtml).toContain('Sign In to Comment');
         expect(articleHtml).not.toContain('Edit post');
 
         const missingBlogRes = await fetch(`${BASE_URL}/blog/nonexistent-slug`);

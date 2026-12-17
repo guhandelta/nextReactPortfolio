@@ -6,7 +6,7 @@ import { getCookieFromReq } from '../helpers/utils';
 const domain = (process.env.NEXT_PUBLIC_AUTH0_DOMAIN || 'guhaprasaanth.auth0.com')
     .replace(/^https?:\/\//, '')
     .replace(/\/+$/, '');
-const clientID = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID || 'pcZ8trYSuvn2qMqE720lSdIPaBQPSHLE';
+const clientID = process.env.NEXT_PUBLIC_AUTH0_CLIENT_ID || 'vJ0vMVR0dBPAD3s4FHLVDnEoM3szvEb6';
 const audience = process.env.NEXT_PUBLIC_AUTH0_AUDIENCE || `https://${domain}/api/v2/`;
 
 const JWKS = createRemoteJWKSet(new URL(`https://${domain}/.well-known/jwks.json`));

@@ -155,6 +155,45 @@ export const deleteBlog = async (id) => {
     return await updateBlog(id, { status: 'deleted' });
 };
 
+/**
+ * Fetches public reader comments for a published blog post (`GET /api/v1/blogs/s/:slug/comments`).
+ *
+ * @param {string} slug
+ */
+export const getBlogComments = async (slug) => {
+    return await axiosInstance
+        .get(`blogs/s/${encodeURIComponent(slug)}/comments`)
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Posts a new comment on a published blog (`POST /api/v1/blogs/s/:slug/comments`).
+ * Accepts any authenticated Auth0 user (email/password or OAuth); no admin role required.
+ *
+ * @param {string} slug
+ * @param {{ content: string, authorName?: string, authorPicture?: string }} commentData
+ */
+export const createBlogComment = async (slug, commentData) => {
+    return await axiosInstance
+        .post(`blogs/s/${encodeURIComponent(slug)}/comments`, commentData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Deletes a blog comment (`DELETE /api/v1/blogs/comments/:commentId`).
+ * Permitted for the comment's author or an admin user.
+ *
+ * @param {string} commentId
+ */
+export const deleteBlogComment = async (commentId) => {
+    return await axiosInstance
+        .delete(`blogs/comments/${encodeURIComponent(commentId)}`, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
 export const uploadBlogImage = async (file) => {
     const formData = new FormData();
     formData.append('file', file);

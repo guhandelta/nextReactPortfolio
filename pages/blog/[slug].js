@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import BaseLayout from '../../components/layouts/BaseLayout';
 import BasePage from '../../components/BasePage';
-import { getBlogBySlug } from '../../actions';
+import { getBlogBySlug, getBlogComments } from '../../actions';
 import { sanitizeHtml } from '../../helpers/utils';
 import {
     formatBlogDate,
@@ -12,6 +12,7 @@ import {
 } from '../../helpers/blogUtils';
 import { isAdminUser } from '../../helpers/authUtils';
 import ImageLightbox from '../../components/blog/ImageLightbox';
+import BlogComments from '../../components/blog/BlogComments';
 
 const ArrowLeftIcon = () => (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -37,14 +38,22 @@ class BlogDetail extends React.Component {
     static async getInitialProps({ query }) {
         const slug = query?.slug;
         let entry = null;
+        let comments = [];
         if (slug) {
-            try {
-                entry = await getBlogBySlug(slug);
-            } catch (err) {
-                console.error(err);
+            const [blogRes, commentsRes] = await Promise.allSettled([
+                getBlogBySlug(slug),
+                getBlogComments(slug),
+            ]);
+            if (blogRes.status === 'fulfilled') {
+                entry = blogRes.value;
+            } else {
+                console.error(blogRes.reason);
+            }
+            if (commentsRes.status === 'fulfilled' && Array.isArray(commentsRes.value)) {
+                comments = commentsRes.value;
             }
         }
-        return { entry };
+        return { entry, comments };
     }
 
     constructor(props) {
@@ -258,6 +267,14 @@ class BlogDetail extends React.Component {
                                 dangerouslySetInnerHTML={{ __html: sanitizeHtml(blog.content) }}
                             />
                         </div>
+
+                        {blog.slug && (
+                            <BlogComments
+                                slug={blog.slug}
+                                initialComments={this.props.comments}
+                                auth={this.props.auth}
+                            />
+                        )}
 
                         <footer className="blog-article-footer">
                             <Link href="/blog" className="blog-back-link mb-0">
