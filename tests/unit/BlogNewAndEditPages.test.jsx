@@ -56,7 +56,7 @@ import BlogEdit from '../../pages/blogs/[id]/edit';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
-    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
 describe('pages/blogs/new & pages/blogs/[id]/edit', () => {

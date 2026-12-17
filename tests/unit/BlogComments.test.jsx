@@ -180,7 +180,7 @@ describe('components/blog/BlogComments', () => {
             isAuthenticated: true,
             user: {
                 sub: 'auth0|admin',
-                'https://guhaprasaanth.com/roles': ['admin'],
+                'https://guhaprasaanth-portfolio.com/roles': ['admin'],
             },
         };
         rerender(<BlogComments slug="a11y-post" initialComments={[]} auth={adminAuth} />);

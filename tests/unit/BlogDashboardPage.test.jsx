@@ -27,7 +27,7 @@ import BlogDashboard from '../../pages/blogs/dashboard';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
-    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
 describe('pages/blogs/dashboard', () => {

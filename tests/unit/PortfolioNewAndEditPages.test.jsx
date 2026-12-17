@@ -51,7 +51,7 @@ import PortfolioEdit from '../../pages/portfolio/[id]/edit';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
-    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
 describe('pages/portfolioNew & pages/portfolio/[id]/edit', () => {

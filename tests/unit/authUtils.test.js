@@ -10,15 +10,15 @@ describe('helpers/authUtils', () => {
     });
 
     it('matches roles from the namespaced roles array claim', () => {
-        const user = { 'https://guhaprasaanth.com/roles': ['editor', 'admin'] };
+        const user = { 'https://guhaprasaanth-portfolio.com/roles': ['editor', 'admin'] };
         expect(hasUserRole(user, 'admin')).toBe(true);
         expect(hasUserRole(user, 'viewer')).toBe(false);
         expect(isAdminUser(user)).toBe(true);
     });
 
     it('falls back to legacy singular role claim when roles array is absent', () => {
-        const legacyAdmin = { 'https://guhaprasaanth.com/role': 'admin' };
-        const legacyOther = { 'https://guhaprasaanth.com/role': 'member' };
+        const legacyAdmin = { 'https://guhaprasaanth-portfolio.com/role': 'admin' };
+        const legacyOther = { 'https://guhaprasaanth-portfolio.com/role': 'member' };
         expect(hasUserRole(legacyAdmin, 'admin')).toBe(true);
         expect(isAdminUser(legacyAdmin)).toBe(true);
         expect(isAdminUser(legacyOther)).toBe(false);
