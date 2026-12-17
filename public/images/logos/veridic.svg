@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 180">
+  <g fill="none" fill-rule="evenodd">
+    <path d="M44 52H72L92 110L112 52H140L104 134H80L44 52Z" fill="#2B4C9B"/>
+    <path d="M80 52H104L92 84L80 52Z" fill="#0EA5E9"/>
+    <text x="154" y="102" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="46" font-weight="800" letter-spacing="2.5" fill="#1E3A8A">VERIDIC</text>
+    <text x="156" y="128" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="16" font-weight="600" letter-spacing="5" fill="#0EA5E9">SOLUTIONS</text>
+  </g>
+</svg>

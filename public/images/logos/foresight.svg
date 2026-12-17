@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180">
+  <g fill="none" fill-rule="evenodd">
+    <path d="M36 90C52 60 72 48 92 48C112 48 132 60 148 90C132 120 112 132 92 132C72 132 52 120 36 90Z" stroke="#1D4ED8" stroke-width="6" fill="#1D4ED8" fill-opacity="0.1"/>
+    <circle cx="92" cy="90" r="20" fill="#1D4ED8"/>
+    <circle cx="98" cy="84" r="6" fill="#F59E0B"/>
+    <text x="164" y="100" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="40" font-weight="800" letter-spacing="1.5" fill="#1E3A8A">FORESIGHT</text>
+    <text x="166" y="126" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="15" font-weight="600" letter-spacing="4" fill="#D97706">TECHNOLOGIES</text>
+  </g>
+</svg>

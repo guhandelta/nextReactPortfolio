@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180">
+  <g fill="none" fill-rule="evenodd">
+    <path d="M84 34L130 50V94C130 124 108 144 84 154C60 144 38 124 38 94V50L84 34Z" fill="#0072CE"/>
+    <path d="M84 58V122M60 90H108" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round"/>
+    <text x="148" y="86" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="800" fill="#0072CE">Blue Shield</text>
+    <text x="150" y="118" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="1" fill="#0369A1">of California</text>
+  </g>
+</svg>
