@@ -24,7 +24,7 @@ const LOCAL_COMPANY_LOGOS = [
     { match: /barclay/i, path: '/images/logos/barclaycard.svg' },
     { match: /express[-\s]?scripts/i, path: '/images/logos/express-scripts.png' },
     { match: /cigna/i, path: '/images/logos/cigna.svg' },
-    { match: /blueshield|blue\s+shield/i, path: '/images/logos/blueshieldca.svg' },
+    { match: /blueshield|blue\s+shield/i, path: '/images/logos/blueshieldca.png' },
     { match: /veridic/i, path: '/images/logos/veridic.svg' },
     { match: /n2sglobal|n2\s+services/i, path: '/images/logos/n2services.svg' },
     { match: /bateman/i, path: '/images/logos/bateman.svg' },
