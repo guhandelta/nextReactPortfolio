@@ -364,8 +364,9 @@ $blog-teal: var(--theme-teal);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: #926d07;
-    background: rgba(219, 169, 25, 0.16);
+    color: var(--theme-status-gold-ink);
+    background: var(--theme-status-gold-bg);
+    border: 1px solid var(--theme-status-gold-border);
     padding: 5px 12px;
     border-radius: 999px;
 }
@@ -521,7 +522,7 @@ $blog-teal: var(--theme-teal);
 .blog-empty-state {
     text-align: center;
     background: $blog-surface;
-    border: 1px dashed rgba(15, 23, 42, 0.16);
+    border: 1px dashed var(--theme-border-strong);
     border-radius: 20px;
     padding: 56px 28px;
     max-width: 560px;
@@ -645,9 +646,9 @@ $blog-teal: var(--theme-teal);
     }
 
     &.is-copied {
-        color: #0f766e;
-        border-color: rgba(24, 188, 156, 0.4);
-        background: rgba(24, 188, 156, 0.12);
+        color: var(--theme-status-teal-label);
+        border-color: var(--theme-status-teal-border);
+        background: var(--theme-status-teal-bg);
     }
 }
 
@@ -714,7 +715,7 @@ $blog-teal: var(--theme-teal);
     h2 {
         font-size: 1.65rem;
         padding-bottom: 10px;
-        border-bottom: 2px solid rgba(78, 84, 200, 0.14);
+        border-bottom: 2px solid var(--theme-border);
     }
 
     h3 {
@@ -728,12 +729,12 @@ $blog-teal: var(--theme-teal);
     a {
         color: $blog-accent;
         font-weight: 600;
-        border-bottom: 1px solid rgba(78, 84, 200, 0.35);
+        border-bottom: 1px solid var(--theme-border-strong);
         transition: border-color 0.2s ease, color 0.2s ease;
 
         &:hover {
-            color: #373db5;
-            border-bottom-color: #373db5;
+            color: var(--theme-accent-strong);
+            border-bottom-color: var(--theme-accent-strong);
         }
     }
 

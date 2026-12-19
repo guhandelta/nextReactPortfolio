@@ -6,6 +6,8 @@ import SneakyNinja, {
     SYNDICATE_LEDGER_URL,
     pickNextAnimation,
     pickRandomSpot,
+    pickSporadicDelay,
+    pickStealthOpacity,
     computeNearestCornerWalk,
 } from '../../components/shared/SneakyNinja';
 
@@ -65,11 +67,31 @@ describe('components/shared/SneakyNinja', () => {
         });
     });
 
-    it('cycles through sneaking appearances with different animations and hides after visible duration', () => {
+    it('computes sporadic delays skewed toward longer gaps and faded stealth opacities', () => {
+        expect(pickSporadicDelay([10000, 50000], () => 0)).toBe(10000);
+        expect(pickSporadicDelay([10000, 50000], () => 1)).toBe(50000);
+        // Skew exponent 0.72 makes midpoint random 0.5 land above linear midpoint (30000)
+        expect(pickSporadicDelay([10000, 50000], () => 0.5)).toBeGreaterThan(30000);
+        expect(pickSporadicDelay([5000, 5000], () => 0.4)).toBe(5000);
+        const defaultDelay = pickSporadicDelay([1000, 2000]);
+        expect(defaultDelay).toBeGreaterThanOrEqual(1000);
+        expect(defaultDelay).toBeLessThanOrEqual(2000);
+
+        // ~70% faded (0.22–0.48), ~30% clearer (0.72–0.96)
+        expect(pickStealthOpacity(() => 0)).toBe(0.22);
+        expect(pickStealthOpacity(() => 0.69)).toBeLessThanOrEqual(0.48);
+        expect(pickStealthOpacity(() => 0.7)).toBe(0.72);
+        expect(pickStealthOpacity(() => 1)).toBe(0.96);
+        const defaultOpacity = pickStealthOpacity();
+        expect(defaultOpacity).toBeGreaterThanOrEqual(0.22);
+        expect(defaultOpacity).toBeLessThanOrEqual(0.96);
+    });
+
+    it('cycles through sneaking appearances with different animations and faded/clear stealth levels', () => {
         try {
             vi.useFakeTimers();
-            // Order per cycle: initialDelay, anim, duration, x, y, reappearDelay, anim2, duration2, x2, y2
-            const randomValues = [0, 0, 0, 0.3, 0.4, 0, 0.4, 0, 0.7, 0.8, 0];
+            // Order per cycle: initialDelay, anim, duration, x, y, opacity, reappearDelay, anim2, duration2, x2, y2, opacity2
+            const randomValues = [0, 0, 0, 0.3, 0.4, 0.2, 0, 0.4, 0, 0.7, 0.8, 0.85];
             let rIdx = 0;
             vi.spyOn(Math, 'random').mockImplementation(() => randomValues[rIdx++ % randomValues.length]);
 
@@ -84,7 +106,7 @@ describe('components/shared/SneakyNinja', () => {
 
             expect(container.firstChild).toBeNull();
 
-            // First appearance (smoke-poof)
+            // First appearance (smoke-poof, faded)
             act(() => {
                 vi.advanceTimersByTime(1000);
             });
@@ -92,6 +114,7 @@ describe('components/shared/SneakyNinja', () => {
             expect(firstAnchor).toBeInTheDocument();
             const firstAnim = firstAnchor.getAttribute('data-animation');
             expect(firstAnim).toBe('smoke-poof');
+            expect(firstAnchor).toHaveAttribute('data-faded', 'true');
             expect(container.querySelector('.ninja-smoke')).toBeInTheDocument();
 
             // Auto-hides after visibleDurationMs
@@ -100,16 +123,63 @@ describe('components/shared/SneakyNinja', () => {
             });
             expect(container.firstChild).toBeNull();
 
-            // Re-appears with a DIFFERENT animation
+            // Re-appears with a DIFFERENT animation and clearer opacity
             act(() => {
                 vi.advanceTimersByTime(3000);
             });
             const secondAnchor = container.querySelector('.sneaky-ninja-anchor');
             expect(secondAnchor).toBeInTheDocument();
-            const secondAnim = secondAnchor.getAttribute('data-animation');
-            expect(secondAnim).not.toBe(firstAnim);
+            expect(secondAnchor.getAttribute('data-animation')).not.toBe(firstAnim);
+            expect(secondAnchor).toHaveAttribute('data-faded', 'false');
 
             unmount();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
+    it('loses the sneaking ninja on scroll and reschedules, while keeping caught dialogs open on scroll', () => {
+        try {
+            vi.useFakeTimers();
+            const seq = [0, 0, 0, 0.4, 0.4, 0.2, 0, 0.2, 0, 0.6, 0.5, 0.8];
+            let i = 0;
+            vi.spyOn(Math, 'random').mockImplementation(() => seq[i++ % seq.length]);
+
+            const { container } = render(
+                <SneakyNinja
+                    initialDelayRange={[500, 500]}
+                    visibleDurationRange={[4000, 4000]}
+                    reappearDelayRange={[2500, 2500]}
+                    walkDurationMs={1200}
+                />
+            );
+
+            act(() => {
+                vi.advanceTimersByTime(500);
+            });
+            expect(container.querySelector('.sneaky-ninja-anchor')).toBeInTheDocument();
+
+            // Scrolling while sneaking startles/loses the ninja immediately
+            fireEvent.scroll(window);
+            expect(container.firstChild).toBeNull();
+
+            // Reappears after reappearDelayRange
+            act(() => {
+                vi.advanceTimersByTime(2500);
+            });
+            expect(container.querySelector('.sneaky-ninja-anchor')).toBeInTheDocument();
+
+            // Catching the ninja keeps it visible even if the user scrolls
+            fireEvent.click(screen.getByRole('button', { name: 'Catch the sneaky ninja' }));
+            expect(container.querySelector('.sneaky-ninja-anchor')).toHaveAttribute(
+                'data-faded',
+                'false'
+            );
+            fireEvent.scroll(window);
+            expect(container.querySelector('.sneaky-ninja-layer')).toHaveAttribute(
+                'data-phase',
+                'caught'
+            );
         } finally {
             vi.useRealTimers();
         }
@@ -124,8 +194,8 @@ describe('components/shared/SneakyNinja', () => {
 
         try {
             vi.useFakeTimers();
-            // Order: initialDelay, anim(rope-drop=0.2), duration, x(0.8 -> >55), y(0.9 -> >62), reappearDelay
-            const seq = [0, 0.2, 0, 0.8, 0.9, 0];
+            // Order: initialDelay, anim(rope-drop=0.2), duration, x(0.8 -> >55), y(0.9 -> >62), opacity(0.1 -> faded), reappearDelay
+            const seq = [0, 0.2, 0, 0.8, 0.9, 0.1, 0];
             let i = 0;
             vi.spyOn(Math, 'random').mockImplementation(() => seq[i++ % seq.length]);
 
@@ -142,9 +212,17 @@ describe('components/shared/SneakyNinja', () => {
                 vi.advanceTimersByTime(500);
             });
             expect(container.querySelector('.ninja-rope')).toBeInTheDocument();
+            expect(container.querySelector('.sneaky-ninja-anchor')).toHaveAttribute(
+                'data-faded',
+                'true'
+            );
 
             fireEvent.click(screen.getByRole('button', { name: 'Catch the sneaky ninja' }));
             expect(mockShow).toHaveBeenCalledTimes(1);
+            expect(container.querySelector('.sneaky-ninja-anchor')).toHaveAttribute(
+                'data-faded',
+                'false'
+            );
             expect(container.querySelector('.sneaky-ninja-svg.is-sulking')).toBeInTheDocument();
             expect(container.querySelector('.ninja-sulk-lines')).toBeInTheDocument();
 
@@ -169,8 +247,8 @@ describe('components/shared/SneakyNinja', () => {
     it('walks sulking ninja to nearest corner on No or Escape and ignores other keys (jsdom fallback)', () => {
         try {
             vi.useFakeTimers();
-            // Order: initialDelay, anim, duration, x(0.05 -> top-left), y(0.05 -> top-left), reappearDelay
-            const seq = [0, 0.5, 0, 0.05, 0.05, 0];
+            // Order: initialDelay, anim, duration, x(0.05 -> top-left), y(0.05 -> top-left), opacity(0.3), reappearDelay
+            const seq = [0, 0.5, 0, 0.05, 0.05, 0.3, 0];
             let i = 0;
             vi.spyOn(Math, 'random').mockImplementation(() => seq[i++ % seq.length]);
 

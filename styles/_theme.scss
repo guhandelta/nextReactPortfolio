@@ -28,6 +28,17 @@
 
   --theme-gold: #d4a64a;
   --theme-teal: #2a9d8f;
+  --theme-status-teal-bg: #e3f5f0;
+  --theme-status-teal-border: #8fd3c2;
+  --theme-status-teal-accent: #148470;
+  --theme-status-teal-label: #0b5345;
+  --theme-status-teal-ink: #132e29;
+  --theme-status-gold-bg: #faefd4;
+  --theme-status-gold-border: #dfb85c;
+  --theme-status-gold-ink: #664600;
+  --theme-status-danger-bg: #fde8e8;
+  --theme-status-danger-border: #e5989b;
+  --theme-status-danger-ink: #991b1b;
   --theme-outline: #ffffff;
   --theme-outline-glow: rgba(255, 255, 255, 0.95);
 
@@ -69,6 +80,17 @@
 
   --theme-gold: #c9963b;
   --theme-teal: #2a7f76;
+  --theme-status-teal-bg: #d7ebe5;
+  --theme-status-teal-border: #7ec2b2;
+  --theme-status-teal-accent: #17695d;
+  --theme-status-teal-label: #0b4f46;
+  --theme-status-teal-ink: #0f2926;
+  --theme-status-gold-bg: #f4e8cb;
+  --theme-status-gold-border: #d4ad59;
+  --theme-status-gold-ink: #614200;
+  --theme-status-danger-bg: #f9e1e1;
+  --theme-status-danger-border: #df9292;
+  --theme-status-danger-ink: #931919;
   --theme-outline: #ffffff;
   --theme-outline-glow: rgba(255, 255, 255, 0.95);
 
@@ -110,6 +132,17 @@
 
   --theme-gold: #c98a2c;
   --theme-teal: #2f6f5e;
+  --theme-status-teal-bg: #dcece4;
+  --theme-status-teal-border: #82bfa6;
+  --theme-status-teal-accent: #1b6b52;
+  --theme-status-teal-label: #0e4f3b;
+  --theme-status-teal-ink: #172b23;
+  --theme-status-gold-bg: #f6e7c6;
+  --theme-status-gold-border: #d6a64f;
+  --theme-status-gold-ink: #613d00;
+  --theme-status-danger-bg: #fae1dd;
+  --theme-status-danger-border: #e09388;
+  --theme-status-danger-ink: #8f1d14;
   --theme-outline: #ffffff;
   --theme-outline-glow: rgba(255, 255, 255, 0.95);
 
@@ -151,6 +184,17 @@
 
   --theme-gold: #E5B95C;
   --theme-teal: #56C7B9;
+  --theme-status-teal-bg: #162c2e;
+  --theme-status-teal-border: #2d7a74;
+  --theme-status-teal-accent: #4fd1c5;
+  --theme-status-teal-label: #6ee7d8;
+  --theme-status-teal-ink: #eefcf9;
+  --theme-status-gold-bg: #2c2618;
+  --theme-status-gold-border: #8c6d28;
+  --theme-status-gold-ink: #f6d379;
+  --theme-status-danger-bg: #351c24;
+  --theme-status-danger-border: #9e3f4e;
+  --theme-status-danger-ink: #fca5a5;
   --theme-outline: #101420;
   --theme-outline-glow: rgba(16, 20, 32, 0.95);
 
@@ -192,6 +236,17 @@
 
   --theme-gold: #E8B960;
   --theme-teal: #6CC4A1;
+  --theme-status-teal-bg: #1d2f28;
+  --theme-status-teal-border: #3d7d65;
+  --theme-status-teal-accent: #68cfa6;
+  --theme-status-teal-label: #84e8be;
+  --theme-status-teal-ink: #f5fbf8;
+  --theme-status-gold-bg: #3a2c1a;
+  --theme-status-gold-border: #9a7432;
+  --theme-status-gold-ink: #f7d788;
+  --theme-status-danger-bg: #3d201f;
+  --theme-status-danger-border: #a84844;
+  --theme-status-danger-ink: #fdb2a8;
   --theme-outline: #17120E;
   --theme-outline-glow: rgba(23, 18, 14, 0.95);
 
@@ -350,4 +405,15 @@
   .theme-switcher-tip {
     transition: none;
   }
+}
+
+// Theme-adaptive Bootstrap danger/error helpers
+.alert-danger {
+  background-color: var(--theme-status-danger-bg);
+  border-color: var(--theme-status-danger-border);
+  color: var(--theme-status-danger-ink);
+}
+
+.text-danger {
+  color: var(--theme-status-danger-ink) !important;
 }

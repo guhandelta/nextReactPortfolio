@@ -55,6 +55,22 @@ describe('helpers/theme', () => {
             expect(contrastRatio(sample.ink, sample.surface)).toBeGreaterThanOrEqual(4.5);
             expect(contrastRatio(sample.muted, sample.surface)).toBeGreaterThanOrEqual(4.5);
             expect(contrastRatio(sample.ink, sample.bg)).toBeGreaterThanOrEqual(4.5);
+            // Adaptive semantic status/callout tokens meet WCAG AAA (>= 7:1)
+            expect(
+                contrastRatio(sample.statusTealLabel, sample.statusTealBg)
+            ).toBeGreaterThanOrEqual(7.0);
+            expect(
+                contrastRatio(sample.statusTealInk, sample.statusTealBg)
+            ).toBeGreaterThanOrEqual(7.0);
+            expect(
+                contrastRatio(sample.statusGoldInk, sample.statusGoldBg)
+            ).toBeGreaterThanOrEqual(7.0);
+            expect(
+                contrastRatio(sample.statusDangerInk, sample.statusDangerBg)
+            ).toBeGreaterThanOrEqual(7.0);
+            expect(
+                contrastRatio(sample.statusDangerInk, sample.surface)
+            ).toBeGreaterThanOrEqual(7.0);
         }
     });
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export const SYNDICATE_LEDGER_URL = 'https://guhandelta.github.io/Syndicate-Ledger/';
 
@@ -13,6 +13,33 @@ export const NINJA_ANIMATIONS = [
 
 function randomInRange( [ min, max ], randomFn ) {
     return Math.round( min + randomFn() * ( max - min ) );
+}
+
+/**
+ * Picks a sporadic delay skewed toward longer quiet stretches between appearances.
+ *
+ * @param {[number, number]} range
+ * @param {() => number} [randomFn]
+ * @returns {number}
+ */
+export function pickSporadicDelay( [ min, max ], randomFn = Math.random ) {
+    const skewed = Math.pow( randomFn(), 0.72 );
+    return Math.round( min + skewed * ( max - min ) );
+}
+
+/**
+ * Selects the stealth opacity for an appearance. Most appearances (~70%) spawn
+ * as faded shadow-ninjas (`0.22`–`0.48`), while rarer ones are clearer (`0.72`–`0.96`).
+ *
+ * @param {() => number} [randomFn]
+ * @returns {number}
+ */
+export function pickStealthOpacity( randomFn = Math.random ) {
+    const roll = randomFn();
+    if ( roll < 0.7 ) {
+        return Number( ( 0.22 + ( roll / 0.7 ) * 0.26 ).toFixed( 2 ) );
+    }
+    return Number( ( 0.72 + ( ( roll - 0.7 ) / 0.3 ) * 0.24 ).toFixed( 2 ) );
 }
 
 /**
@@ -316,15 +343,16 @@ const SneakyNinjaSvg = ( { mood, animation, isWalking } ) => {
  * declining sends the sad ninja trudging to the nearest corner to vanish.
  */
 const SneakyNinja = ( {
-    initialDelayRange = [ 2600, 4400 ],
-    reappearDelayRange = [ 5500, 9500 ],
-    visibleDurationRange = [ 3500, 4800 ],
+    initialDelayRange = [ 8000, 24000 ],
+    reappearDelayRange = [ 18000, 65000 ],
+    visibleDurationRange = [ 2600, 4200 ],
     walkDurationMs = 2200,
 } ) => {
     const [ phase, setPhase ] = useState( 'hidden' );
     const [ spot, setSpot ] = useState( { xPct: 50, yPct: 50 } );
     const [ animation, setAnimation ] = useState( '' );
-    const [ visibleMs, setVisibleMs ] = useState( 4000 );
+    const [ visibleMs, setVisibleMs ] = useState( 3400 );
+    const [ stealthOpacity, setStealthOpacity ] = useState( 1 );
     const [ walkVector, setWalkVector ] = useState( {
         corner: 'bottom-right',
         dxPx: 0,
@@ -351,9 +379,12 @@ const SneakyNinja = ( {
         const nextAnim = pickNextAnimation( prevAnimRef.current );
         prevAnimRef.current = nextAnim;
         const duration = randomInRange( visibleDurationRange, Math.random );
+        const nextSpot = pickRandomSpot( Math.random );
+        const nextOpacity = pickStealthOpacity( Math.random );
 
         setAnimation( nextAnim );
-        setSpot( pickRandomSpot( Math.random ) );
+        setSpot( nextSpot );
+        setStealthOpacity( nextOpacity );
         setVisibleMs( duration );
         setPhase( 'sneaking' );
 
@@ -366,7 +397,7 @@ const SneakyNinja = ( {
     const scheduleSpawn = useCallback(
         ( range ) => {
             clearTimer();
-            const delay = randomInRange( range, Math.random );
+            const delay = pickSporadicDelay( range, Math.random );
             timerRef.current = setTimeout( () => {
                 spawnNinja();
             }, delay );
@@ -380,6 +411,21 @@ const SneakyNinja = ( {
         scheduleSpawn( initialDelayRange );
         return () => clearTimer();
     }, [ clearTimer, initialDelayRange, scheduleSpawn ] );
+
+    useEffect( () => {
+        if ( phase !== 'sneaking' ) return undefined;
+
+        const handleScroll = () => {
+            clearTimer();
+            setPhase( 'hidden' );
+            scheduleSpawn( reappearDelayRange );
+        };
+
+        window.addEventListener( 'scroll', handleScroll, { passive: true } );
+        return () => {
+            window.removeEventListener( 'scroll', handleScroll );
+        };
+    }, [ clearTimer, phase, reappearDelayRange, scheduleSpawn ] );
 
     const handleCatch = useCallback( () => {
         clearTimer();
@@ -445,6 +491,7 @@ const SneakyNinja = ( {
         '--ninja-x': `${ spot.xPct }%`,
         '--ninja-y': `${ spot.yPct }%`,
         '--ninja-visible-ms': `${ visibleMs }ms`,
+        '--ninja-stealth-opacity': String( stealthOpacity ),
         '--ninja-walk-ms': `${ walkDurationMs }ms`,
         '--ninja-walk-x': `${ walkVector.dxPx }px`,
         '--ninja-walk-y': `${ walkVector.dyPx }px`,
@@ -466,6 +513,7 @@ const SneakyNinja = ( {
                 style={ anchorStyle }
                 data-corner={ isSulkingAway ? walkVector.corner : undefined }
                 data-animation={ animation }
+                data-faded={ phase === 'sneaking' && stealthOpacity < 0.55 ? 'true' : 'false' }
             >
                 { phase === 'sneaking' ? (
                     <button

@@ -10,8 +10,8 @@ $adm-muted: var(--theme-muted);
 $adm-border: var(--theme-border);
 $adm-accent: var(--theme-accent);
 $adm-accent-soft: var(--theme-accent-soft);
-$adm-danger: #b91c1c;
-$adm-danger-soft: #fee2e2;
+$adm-danger: var(--theme-status-danger-ink);
+$adm-danger-soft: var(--theme-status-danger-bg);
 $adm-gold: var(--theme-gold);
 $adm-teal: var(--theme-teal);
 
@@ -407,8 +407,8 @@ $adm-teal: var(--theme-teal);
     cursor: pointer;
 
     &.is-active {
-      background: #2c3e50;
-      border-color: #2c3e50;
+      background: var(--theme-accent-btn);
+      border-color: var(--theme-accent-btn);
       color: #ffffff;
     }
   }
@@ -454,13 +454,15 @@ $adm-teal: var(--theme-teal);
     border-radius: 999px;
 
     &.is-published {
-      background: rgba(42, 157, 143, 0.14);
-      color: #0f766e;
+      background: var(--theme-status-teal-bg);
+      color: var(--theme-status-teal-label);
+      border: 1px solid var(--theme-status-teal-border);
     }
 
     &.is-draft {
-      background: rgba(212, 166, 74, 0.18);
-      color: #855e14;
+      background: var(--theme-status-gold-bg);
+      color: var(--theme-status-gold-ink);
+      border: 1px solid var(--theme-status-gold-border);
     }
   }
 
@@ -605,7 +607,7 @@ $adm-teal: var(--theme-teal);
   .admin-empty-card {
     text-align: center;
     background: $adm-surface;
-    border: 1px dashed rgba(30, 41, 59, 0.2);
+    border: 1px dashed var(--theme-border-strong);
     border-radius: 18px;
     padding: 48px 24px;
 
@@ -701,7 +703,7 @@ $adm-teal: var(--theme-teal);
 
     &:hover {
       background: $adm-danger-soft;
-      border-color: rgba(185, 28, 28, 0.35);
+      border-color: var(--theme-status-danger-border);
     }
   }
 
@@ -719,7 +721,7 @@ $adm-teal: var(--theme-teal);
   gap: 8px;
   background: transparent;
   color: $adm-danger;
-  border: 1px solid rgba(185, 28, 28, 0.32);
+  border: 1px solid var(--theme-status-danger-border);
   font-family: inherit;
   font-weight: 600;
   font-size: 0.88rem;

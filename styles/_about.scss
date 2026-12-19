@@ -92,8 +92,8 @@ $about-teal: var(--theme-teal);
     overflow: hidden;
     box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
     border: 3px solid $about-surface;
-    outline: 1px solid rgba(78, 84, 200, 0.18);
-    background: #e2e8f0;
+    outline: 1px solid var(--theme-border-strong);
+    background: var(--theme-surface-elevated);
 
     img {
       display: block;
@@ -177,7 +177,7 @@ $about-teal: var(--theme-teal);
 
     &:hover {
       color: $about-accent;
-      border-color: rgba(78, 84, 200, 0.35);
+      border-color: var(--theme-border-strong);
       background: $about-accent-soft;
       transform: translateY(-1px);
     }
@@ -386,6 +386,19 @@ $about-teal: var(--theme-teal);
       line-height: 1.6;
       color: $about-body;
 
+      strong {
+        color: var(--theme-ink-strong);
+      }
+
+      a {
+        color: var(--theme-accent);
+        font-weight: 600;
+
+        &:hover {
+          color: var(--theme-accent-strong);
+        }
+      }
+
       &:first-child {
         padding-top: 0;
       }
@@ -412,14 +425,20 @@ $about-teal: var(--theme-teal);
   }
 
   .about-availability {
-    background: rgba(24, 188, 156, 0.1);
-    border: 1px solid rgba(24, 188, 156, 0.3);
+    background: var(--theme-status-teal-bg);
+    border: 1px solid var(--theme-status-teal-border);
+    border-left: 4px solid var(--theme-status-teal-accent);
     border-radius: 12px;
     padding: 12px 15px;
-    color: #0f5132;
+    color: var(--theme-status-teal-ink);
     font-size: 0.9rem;
     line-height: 1.55;
     margin-top: 14px;
+
+    strong {
+      color: var(--theme-status-teal-label);
+      font-weight: 700;
+    }
   }
 
   .about-personal-copy {
@@ -427,6 +446,10 @@ $about-teal: var(--theme-teal);
     line-height: 1.72;
     color: $about-body;
     margin-bottom: 14px;
+
+    strong {
+      color: var(--theme-ink-strong);
+    }
 
     &:last-child {
       margin-bottom: 0;
