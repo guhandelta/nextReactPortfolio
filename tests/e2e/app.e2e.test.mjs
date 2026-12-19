@@ -97,6 +97,13 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         const missingBlogRes = await fetch(`${BASE_URL}/blog/nonexistent-slug`);
         expect(missingBlogRes.status).toBe(200);
         expect(await missingBlogRes.text()).toContain('Post not found');
+
+        const videosRes = await fetch(`${BASE_URL}/videos`);
+        expect(videosRes.status).toBe(200);
+        const videosHtml = await videosRes.text();
+        expect(videosHtml).toContain('Latest upload');
+        expect(videosHtml).toContain('More uploads');
+        expect(videosHtml).toContain('Watch on YouTube');
     });
 
     it('serves portrait, certification badge PNGs, and blog illustration JPGs cleanly', async () => {

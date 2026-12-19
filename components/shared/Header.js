@@ -76,6 +76,9 @@ export default class Example extends React.Component {
                 <BstrNavLink route="/portfolios" title="Portfolio" />     
               </NavItem>
               <NavItem  className="port-navbar-item">
+                <BstrNavLink route="/videos" title="Videos" />     
+              </NavItem>
+              <NavItem  className="port-navbar-item">
                 <BstrNavLink route="/cv" title="CV" />     
               </NavItem>
               { isAdmin &&

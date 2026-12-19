@@ -42,6 +42,7 @@ export default defineConfig({
                 'helpers/utils.js',
                 'components/hoc/withAuth.js',
                 'components/shared/ThemeSwitcher.js',
+                'components/videos/VideoGallery.js',
                 'components/portfolios/PortfolioCard.js',
                 'components/portfolios/PortfolioCreateForm.js',
                 'components/blog/BlogComments.js',
@@ -51,6 +52,7 @@ export default defineConfig({
                 'pages/admin/create-portfolio.js',
                 'pages/blogs/[id]/edit.js',
                 'pages/portfolio/[id]/edit.js',
+                'pages/videos.js',
             ],
             thresholds: {
                 statements: 100,
