@@ -39,13 +39,15 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         }
     });
 
-    it('renders the Home, About, and CV pages with profile portrait, cert badges, and links', async () => {
+    it('renders the Home, About, and CV pages with theme boot script, navbar links, portrait, and certs', async () => {
         const home = await fetch(`${BASE_URL}/`);
         expect(home.status).toBe(200);
         const homeHtml = await home.text();
         expect(homeHtml).toContain('Full Stack Web Developer');
         expect(homeHtml).toContain('meta name="color-scheme" content="light dark"');
+        expect(homeHtml).toContain('portfolio-theme');
         expect(homeHtml).toContain('theme-switcher');
+        expect(homeHtml).toContain('href="/videos"');
 
         const about = await fetch(`${BASE_URL}/about`);
         expect(about.status).toBe(200);
@@ -59,13 +61,21 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         expect(cv.status).toBe(200);
     });
 
-    it('renders /portfolios and /portfolio/[id] with live Cloudflare D1 data and Prev/Next nav', async () => {
+    it('renders /portfolios with custom company hover logos and /portfolio/[id] with Prev/Next nav', async () => {
         const listRes = await fetch(`${BASE_URL}/portfolios`);
         expect(listRes.status).toBe(200);
         const listHtml = await listRes.text();
         expect(listHtml).toContain('Portfolio &amp; Career Archive');
         expect(listHtml).toContain('JP Morgan Chase');
         expect(listHtml).toContain('/portfolio/portfolio-19');
+        expect(listHtml).toContain('portfolio-card-bg-logo');
+        expect(listHtml).toContain('/images/logos/jpmorganchase.svg');
+        expect(listHtml).toContain('/images/logos/essent.png');
+        expect(listHtml).toContain('/images/logos/freewire.png');
+        expect(listHtml).toContain('/images/logos/express-scripts.png');
+        expect(listHtml).toContain('/images/logos/blueshieldca.png');
+        expect(listHtml).toContain('/images/logos/n2services.png');
+        expect(listHtml).toContain('/images/logos/skcet.png');
         expect(listHtml).not.toContain('portfolio-card-admin');
 
         const detailRes = await fetch(`${BASE_URL}/portfolio/portfolio-19`);
@@ -80,33 +90,58 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         expect(await missingRes.text()).toContain('Portfolio Entry Not Found');
     });
 
-    it('renders /blog and illustrated /blog/[slug] articles without leaking admin buttons', async () => {
+    it('renders /blog and all 4 illustrated /blog/[slug] articles without leaking admin buttons', async () => {
         const blogRes = await fetch(`${BASE_URL}/blog`);
         expect(blogRes.status).toBe(200);
         const blogHtml = await blogRes.text();
-        expect(blogHtml).toContain('/blog/accessibility-a11y-by-default');
         expect(blogHtml).not.toContain('Manage Blogs');
 
-        const articleRes = await fetch(`${BASE_URL}/blog/accessibility-a11y-by-default`);
-        expect(articleRes.status).toBe(200);
-        const articleHtml = await articleRes.text();
-        expect(articleHtml).toContain('/images/blog/a11y-curb-cut.jpg');
-        expect(articleHtml).toContain('Sign In to Comment');
-        expect(articleHtml).not.toContain('Edit post');
+        const articles = [
+            {
+                slug: 'server-first-rendering-edge-computing',
+                image: '/images/blog/edge-ssr-kitchen.jpg',
+            },
+            {
+                slug: 'desktop-class-web-apps-webassembly',
+                image: '/images/blog/wasm-turbo-browser.jpg',
+            },
+            {
+                slug: 'local-first-offline-capable-apps',
+                image: '/images/blog/local-first-train.jpg',
+            },
+            {
+                slug: 'accessibility-a11y-by-default',
+                image: '/images/blog/a11y-curb-cut.jpg',
+            },
+        ];
+
+        for (const article of articles) {
+            expect(blogHtml).toContain(`/blog/${article.slug}`);
+            const articleRes = await fetch(`${BASE_URL}/blog/${article.slug}`);
+            expect(articleRes.status).toBe(200);
+            const articleHtml = await articleRes.text();
+            expect(articleHtml).toContain(article.image);
+            expect(articleHtml).toContain('Sign In to Comment');
+            expect(articleHtml).not.toContain('Edit post');
+        }
 
         const missingBlogRes = await fetch(`${BASE_URL}/blog/nonexistent-slug`);
         expect(missingBlogRes.status).toBe(200);
         expect(await missingBlogRes.text()).toContain('Post not found');
+    });
 
+    it('renders /videos YouTube channel gallery with Latest upload hero card and uploads grid', async () => {
         const videosRes = await fetch(`${BASE_URL}/videos`);
         expect(videosRes.status).toBe(200);
         const videosHtml = await videosRes.text();
         expect(videosHtml).toContain('Latest upload');
         expect(videosHtml).toContain('More uploads');
         expect(videosHtml).toContain('Watch on YouTube');
+        expect(videosHtml).toContain('yt-featured-card');
+        expect(videosHtml).toContain('https://www.youtube.com/watch?v=');
     });
 
-    it('serves portrait, certification badge PNGs, and blog illustration JPGs cleanly', async () => {
+    it('serves portrait, certification badges, blog illustrations, and all 18 company logos cleanly', async () => {
         const assets = [
             '/images/guha-profile.jpg',
             '/images/certs/aws-developer-associate.png',
@@ -114,20 +149,56 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
             '/images/certs/google-ux-design.png',
             '/images/certs/google-ai-professional.png',
             '/images/certs/chef-fluency-basic.png',
-            '/images/blog/edge-ssr-kitchen.jpg',
-            '/images/blog/wasm-turbo-browser.jpg',
-            '/images/blog/local-first-train.jpg',
             '/images/blog/a11y-curb-cut.jpg',
+            '/images/blog/a11y-keyboard-contrast.jpg',
+            '/images/blog/edge-ssr-kitchen.jpg',
+            '/images/blog/local-first-sync-bridge.jpg',
+            '/images/blog/local-first-train.jpg',
+            '/images/blog/rsc-edge-network.jpg',
+            '/images/blog/wasm-creative-studio.jpg',
+            '/images/blog/wasm-turbo-browser.jpg',
+            '/images/logos/adroit.svg',
+            '/images/logos/att.svg',
+            '/images/logos/barclaycard.svg',
+            '/images/logos/bateman.svg',
+            '/images/logos/blueshieldca.png',
+            '/images/logos/cigna.svg',
+            '/images/logos/discover.svg',
+            '/images/logos/essent.png',
+            '/images/logos/express-scripts.png',
+            '/images/logos/foresight.svg',
+            '/images/logos/freewire.png',
+            '/images/logos/jpmorganchase.svg',
+            '/images/logos/marshall.svg',
+            '/images/logos/n2services.png',
+            '/images/logos/skcet.png',
+            '/images/logos/stadium-sports.svg',
+            '/images/logos/veridic.svg',
+            '/images/logos/wellsfargo.svg',
         ];
 
         for (const asset of assets) {
             const res = await fetch(`${BASE_URL}${asset}`);
-            expect(res.status).toBe(200);
+            expect(res.status, `Asset ${asset} should return 200`).toBe(200);
             expect(res.headers.get('content-type') || '').toMatch(/^image\//);
         }
     });
 
-    it('gates all Admin CRUD routes behind withAuth without throwing HTTP 500', async () => {
+    it('emits 307 redirects for legacy admin routes and gates all protected routes behind withAuth', async () => {
+        const legacyRedirects = [
+            ['/blogs/dashboard', '/admin'],
+            ['/blogs/new', '/admin/create-blog'],
+            ['/portfolios/new', '/admin/create-portfolio'],
+            ['/portfolioNew', '/admin/create-portfolio'],
+            ['/portfolio/new', '/admin/create-portfolio'],
+        ];
+
+        for (const [source, destination] of legacyRedirects) {
+            const redirectRes = await fetch(`${BASE_URL}${source}`, { redirect: 'manual' });
+            expect(redirectRes.status, `Redirect ${source} status`).toBe(307);
+            expect(redirectRes.headers.get('location')).toBe(destination);
+        }
+
         const protectedRoutes = [
             '/admin',
             '/admin/create-blog',

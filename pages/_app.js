@@ -24,7 +24,6 @@ import '../styles/main.scss';
 
 export default class MyApp extends App{
     static async getInitialProps({Component, router, ctx}){
-        let pageProps = {}
         // getInitialProps is a best choice to check if the user is authenticated or not, as it runs on both the client and server,-
         //- for every pages in the application
         // UPGRADE (Next.js 7 -> 16): Replaced deprecated `process.browser` (removed in modern Next.js/webpack 5/Turbopack)
@@ -32,9 +31,7 @@ export default class MyApp extends App{
         const user = typeof window !== 'undefined' ? await auth0.clientAuth() : await auth0.serverAuth(ctx.req);
         // Check the enviroment where getInitialProps() is currently executed and call the appropriate Authenticaiton fn() 
 
-        if(Component.getInitialProps){ // Check if the component has getInitialProps()
-            pageProps = await Component.getInitialProps(ctx) // Get the parameters for the page here
-        }
+        const pageProps = Component.getInitialProps ? await Component.getInitialProps(ctx) : {}; // Get the parameters for the page here
 
         const auth = { user, isAuthenticated: !!user }; // Retrieve isAuthenticated value
 

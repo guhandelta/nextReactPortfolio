@@ -23,6 +23,24 @@ describe('components/portfolios/PortfolioCard', () => {
         expect(resolveCompanyLogoUrl('', 'Stadium Sports')).toBe(
             '/images/logos/stadium-sports.svg'
         );
+        expect(resolveCompanyLogoUrl('', 'Sri Krishna College of Engineering and Technology')).toBe(
+            '/images/logos/skcet.png'
+        );
+        expect(resolveCompanyLogoUrl('', 'Essent Guaranty')).toBe(
+            '/images/logos/essent.png'
+        );
+        expect(resolveCompanyLogoUrl('', 'FreeWire Technologies')).toBe(
+            '/images/logos/freewire.png'
+        );
+        expect(resolveCompanyLogoUrl('', 'Express Scripts')).toBe(
+            '/images/logos/express-scripts.png'
+        );
+        expect(resolveCompanyLogoUrl('', 'Blue Shield of California')).toBe(
+            '/images/logos/blueshieldca.png'
+        );
+        expect(resolveCompanyLogoUrl('https://www.n2sglobal.com/', 'N2 Services')).toBe(
+            '/images/logos/n2services.png'
+        );
         expect(resolveCompanyLogoUrl('https://example.org/', 'Example Corp')).toBe(
             'https://www.google.com/s2/favicons?domain=example.org&sz=256'
         );
