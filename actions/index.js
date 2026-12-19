@@ -283,6 +283,43 @@ export const getBlogTldr = async (slug) => {
         .catch(rejectPromise);
 };
 
+// ---------------- Analytics & Admin Stats ----------------
+
+const INTERNAL_VISIT_PATH = /^\/(admin|callback|owner|secret|blogs)(\/|$)/i;
+
+/**
+ * Records a public page visit in Cloudflare D1 (`POST /api/v1/analytics/visit`).
+ * Skips internal/admin routes and swallows failures so tracking never disrupts navigation.
+ *
+ * @param {string} path
+ */
+export const recordPageVisit = async (path) => {
+    if (typeof path !== 'string') return null;
+    const cleanPath = path.split(/[?#]/)[0].trim();
+    if (!cleanPath.startsWith('/') || INTERNAL_VISIT_PATH.test(cleanPath) || /\/edit$/i.test(cleanPath)) {
+        return null;
+    }
+    try {
+        const response = await axiosInstance.post('analytics/visit', { path: cleanPath });
+        return response.data;
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Fetches aggregated site visit, blog, comment, portfolio, and playground statistics
+ * for `/admin` (`GET /api/v1/analytics/stats`, admin JWT required).
+ *
+ * @param {import('http').IncomingMessage} [req]
+ */
+export const getAdminStats = async (req) => {
+    return await axiosInstance
+        .get('analytics/stats', setAuthHeader(req))
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
 // Backwards-compatible alias for legacy /secret page (now backed by authenticated /blogs/me)
 export const getSecretData = async (req) => {
     return await getUserBlogs(req);

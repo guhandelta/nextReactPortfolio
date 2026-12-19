@@ -11,7 +11,9 @@
 import React from 'react';
 // UPGRADE (Next.js 7 -> 16): Removed `{ Container }` import from `next/app` (deprecated in Next.js 9 and removed in Next.js 10+).
 import App from 'next/app';
+import Router from 'next/router';
 import auth0 from '../services/auth0';
+import { recordPageVisit } from '../actions';
 
 // Styling
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -37,6 +39,19 @@ export default class MyApp extends App{
         const auth = { user, isAuthenticated: !!user }; // Retrieve isAuthenticated value
 
         return { pageProps, auth }; // Pass the page params as props
+    }
+
+    handleRouteChange = (url) => {
+        recordPageVisit(url);
+    };
+
+    componentDidMount() {
+        recordPageVisit(window.location.pathname);
+        Router.events.on('routeChangeComplete', this.handleRouteChange);
+    }
+
+    componentWillUnmount() {
+        Router.events.off('routeChangeComplete', this.handleRouteChange);
     }
 
     render(){

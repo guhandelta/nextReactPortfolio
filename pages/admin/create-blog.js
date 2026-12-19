@@ -8,9 +8,9 @@ import BlogEditorForm from '../../components/blog/BlogEditorForm';
 import { createBlog } from '../../actions';
 
 /**
- * Admin blog creation page (`/blogs/new`, gated by `withAuth('admin')`).
+ * Admin blog creation page (`/admin/create-blog`, gated by `withAuth('admin')`).
  * Submits to `POST /api/v1/blogs` and navigates to the live post if published,
- * or back to `/blogs/dashboard` if saved as a draft.
+ * or back to `/admin` if saved as a draft.
  */
 class BlogNew extends React.Component {
     constructor(props) {
@@ -30,7 +30,7 @@ class BlogNew extends React.Component {
             if (created?.status === 'published' && created?.slug) {
                 Router.push(`/blog/${created.slug}`);
             } else {
-                Router.push('/blogs/dashboard');
+                Router.push('/admin');
             }
         } catch (err) {
             this.setState({
@@ -47,11 +47,12 @@ class BlogNew extends React.Component {
                 <BasePage className="admin-page">
                     <div className="admin-shell">
                         <div className="admin-top-bar">
-                            <Link href="/blogs/dashboard" className="admin-back-link">
-                                &larr; Back to Blog Dashboard
+                            <Link href="/admin" className="admin-back-link">
+                                &larr; Back to Admin Dashboard
                             </Link>
                         </div>
                         <header className="admin-header">
+                            <span className="admin-eyebrow">Admin Studio</span>
                             <h1>Write New Blog Post</h1>
                             <p>Save as a private draft or publish immediately to `/blog`.</p>
                         </header>

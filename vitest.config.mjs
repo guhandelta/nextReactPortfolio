@@ -46,10 +46,10 @@ export default defineConfig({
                 'components/portfolios/PortfolioCreateForm.js',
                 'components/blog/BlogComments.js',
                 'components/blog/BlogEditorForm.js',
-                'pages/blogs/dashboard.js',
-                'pages/blogs/new.js',
+                'pages/admin/index.js',
+                'pages/admin/create-blog.js',
+                'pages/admin/create-portfolio.js',
                 'pages/blogs/[id]/edit.js',
-                'pages/portfolioNew.js',
                 'pages/portfolio/[id]/edit.js',
             ],
             thresholds: {

@@ -121,8 +121,16 @@ $pf-hover-outline:
     $pf-bg;
   color: $pf-ink;
 
+  > .container {
+    max-width: 100%;
+    width: 100%;
+    padding-left: 3em;
+    padding-right: 3em;
+  }
+
   .portfolio-shell {
-    max-width: 1120px;
+    max-width: 100%;
+    width: 100%;
     margin: 0 auto;
   }
 
@@ -270,7 +278,7 @@ $pf-hover-outline:
   // Responsive Grid
   .portfolio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 22px;
   }
 

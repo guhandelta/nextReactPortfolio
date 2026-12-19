@@ -122,13 +122,17 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
 
     it('gates all Admin CRUD routes behind withAuth without throwing HTTP 500', async () => {
         const protectedRoutes = [
-            '/portfolioNew',
+            '/admin',
+            '/admin/create-blog',
+            '/admin/create-portfolio',
             '/portfolio/portfolio-19/edit',
-            '/blogs/dashboard',
-            '/blogs/new',
             '/blogs/blog-07/edit',
             '/owner',
             '/secret',
+            '/blogs/dashboard',
+            '/blogs/new',
+            '/portfolios/new',
+            '/portfolioNew',
         ];
 
         for (const route of protectedRoutes) {

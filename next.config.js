@@ -8,6 +8,15 @@ const nextConfig = {
   sassOptions: {
     silenceDeprecations: ['legacy-js-api', 'import'],
   },
+  async redirects() {
+    return [
+      { source: '/blogs/dashboard', destination: '/admin', permanent: false },
+      { source: '/blogs/new', destination: '/admin/create-blog', permanent: false },
+      { source: '/portfolios/new', destination: '/admin/create-portfolio', permanent: false },
+      { source: '/portfolioNew', destination: '/admin/create-portfolio', permanent: false },
+      { source: '/portfolio/new', destination: '/admin/create-portfolio', permanent: false },
+    ];
+  },
 };
 
 module.exports = nextConfig;

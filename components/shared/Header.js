@@ -80,7 +80,7 @@ export default class Example extends React.Component {
               </NavItem>
               { isAdmin &&
                 <NavItem className="port-navbar-item">
-                  <BstrNavLink route="/blogs/dashboard" title="Admin" />
+                  <BstrNavLink route="/admin" title="Admin" />
                 </NavItem>
               }
               { !isAuthenticated &&

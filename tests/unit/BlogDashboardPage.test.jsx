@@ -4,6 +4,8 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 
 const mockActions = vi.hoisted(() => ({
     getUserBlogs: vi.fn(),
+    getAdminStats: vi.fn(),
+    getPortfolios: vi.fn(),
     updateBlog: vi.fn(),
     deleteBlog: vi.fn(),
 }));
@@ -23,48 +25,106 @@ vi.mock('../../components/BasePage', () => ({
     default: ({ children }) => <div>{children}</div>,
 }));
 
-import BlogDashboard from '../../pages/blogs/dashboard';
+import AdminDashboard from '../../pages/admin/index';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
     user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
-describe('pages/blogs/dashboard', () => {
+const SAMPLE_STATS = {
+    visits: {
+        total: 42,
+        today: 5,
+        last7Days: 20,
+        last30Days: 38,
+        dailySeries: [
+            { date: null, count: 0 },
+            { date: '2026-12-14', count: 4 },
+            { date: '2026-12-15', count: 6 },
+            { date: '2026-12-16', count: 2 },
+            { date: '2026-12-17', count: 3 },
+            { date: '2026-12-18', count: 0 },
+            { date: 'invalid-date', count: 5 },
+        ],
+        topPages: [
+            { path: '/', count: 18 },
+            { path: '/portfolios', count: 14 },
+            { path: '/blog', count: 10 },
+        ],
+    },
+    blogs: {
+        total: 2,
+        published: 1,
+        drafts: 1,
+        totalComments: 7,
+        uniqueTags: 4,
+    },
+    portfolios: {
+        total: 2,
+        currentRoles: 1,
+        uniqueCompanies: 2,
+        uniqueTechCount: 6,
+    },
+};
+
+describe('pages/admin/index', () => {
     beforeEach(() => {
         vi.restoreAllMocks();
         mockActions.getUserBlogs.mockReset();
+        mockActions.getAdminStats.mockReset();
+        mockActions.getPortfolios.mockReset();
         mockActions.updateBlog.mockReset();
         mockActions.deleteBlog.mockReset();
     });
 
-    it('loads blogs in getInitialProps and handles array, non-array, and API error responses', async () => {
+    it('loads blogs, stats, and portfolios in parallel via getInitialProps with graceful fallbacks', async () => {
         mockActions.getUserBlogs.mockResolvedValueOnce([{ id: 'b1' }]);
-        expect(await BlogDashboard.getInitialProps({ req: {} })).toEqual({
+        mockActions.getAdminStats.mockResolvedValueOnce(SAMPLE_STATS);
+        mockActions.getPortfolios.mockResolvedValueOnce([{ id: 'p1' }]);
+
+        expect(await AdminDashboard.getInitialProps({ req: {} })).toEqual({
             blogs: [{ id: 'b1' }],
             loadError: null,
+            stats: SAMPLE_STATS,
+            portfolios: [{ id: 'p1' }],
         });
 
         mockActions.getUserBlogs.mockResolvedValueOnce('unexpected');
-        expect(await BlogDashboard.getInitialProps({ req: {} })).toEqual({
+        mockActions.getAdminStats.mockRejectedValueOnce({ message: 'Unauthorized' });
+        mockActions.getPortfolios.mockResolvedValueOnce('unexpected');
+
+        expect(await AdminDashboard.getInitialProps({ req: {} })).toEqual({
             blogs: [],
             loadError: null,
+            stats: null,
+            portfolios: [],
         });
 
         mockActions.getUserBlogs.mockRejectedValueOnce({ message: 'Forbidden' });
-        expect(await BlogDashboard.getInitialProps({ req: {} })).toEqual({
+        mockActions.getAdminStats.mockResolvedValueOnce(null);
+        mockActions.getPortfolios.mockRejectedValueOnce(new Error('Offline'));
+
+        expect(await AdminDashboard.getInitialProps({ req: {} })).toEqual({
             blogs: [],
             loadError: 'Forbidden',
+            stats: null,
+            portfolios: [],
         });
 
         mockActions.getUserBlogs.mockRejectedValueOnce({});
-        expect(await BlogDashboard.getInitialProps({ req: {} })).toEqual({
+        mockActions.getAdminStats.mockResolvedValueOnce(null);
+        mockActions.getPortfolios.mockResolvedValueOnce([]);
+
+        expect(await AdminDashboard.getInitialProps({ req: {} })).toEqual({
             blogs: [],
             loadError: 'Unable to load your blog posts.',
+            stats: null,
+            portfolios: [],
         });
     });
 
-    it('filters by All / Published / Drafts, toggles publish status, and soft-deletes posts', async () => {
+    it('renders create cards, live analytics, blog controls, and recent portfolios', async () => {
         const blogs = [
             {
                 id: 'b1',
@@ -83,11 +143,69 @@ describe('pages/blogs/dashboard', () => {
                 createdAt: '2026-12-09T00:00:00Z',
             },
         ];
+        const portfolios = [
+            {
+                id: 'p1',
+                jobTitle: 'Sr Software Developer',
+                company: 'JP Morgan Chase',
+                startDate: '2025-10-01',
+                endDate: null,
+            },
+            {
+                id: 'p2',
+                title: 'UI Engineer',
+                company: '',
+                startDate: '',
+                endDate: '2024-06-01',
+            },
+        ];
 
-        render(<BlogDashboard auth={ADMIN_AUTH} blogs={blogs} loadError={null} />);
-        expect(screen.getByText('Published Post')).toBeInTheDocument();
-        expect(screen.getByText('Draft Post')).toBeInTheDocument();
-        expect(screen.getByText('View').closest('a')).toHaveAttribute('href', '/blog/pub-post');
+        render(
+            <AdminDashboard
+                auth={ADMIN_AUTH}
+                blogs={blogs}
+                portfolios={portfolios}
+                stats={SAMPLE_STATS}
+                loadError={null}
+            />
+        );
+
+        // Quick-create links route to /admin/create-blog and /admin/create-portfolio
+        expect(screen.getByRole('link', { name: '+ Create Blog Post' })).toHaveAttribute(
+            'href',
+            '/admin/create-blog'
+        );
+        expect(screen.getByRole('link', { name: '+ Create Portfolio' })).toHaveAttribute(
+            'href',
+            '/admin/create-portfolio'
+        );
+
+        // Live KPIs, 7-day chart, top pages, and recent portfolios
+        expect(screen.getByText('42')).toBeInTheDocument();
+        expect(screen.getByText('7 Comments')).toBeInTheDocument();
+        expect(screen.getByRole('img', { name: '7-day visit bar chart' })).toBeInTheDocument();
+        expect(screen.getByText('/portfolios')).toBeInTheDocument();
+        expect(screen.getByText('Sr Software Developer')).toBeInTheDocument();
+        expect(screen.getByText('UI Engineer')).toBeInTheDocument();
+        expect(screen.getAllByText('View')[0].closest('a')).toHaveAttribute('href', '/blog/pub-post');
+
+        // Refresh stats success and error branches
+        mockActions.getAdminStats.mockResolvedValueOnce({
+            ...SAMPLE_STATS,
+            visits: { ...SAMPLE_STATS.visits, total: 99, dailySeries: [], topPages: [] },
+        });
+        fireEvent.click(screen.getByRole('button', { name: 'Refresh Stats' }));
+        await waitFor(() => expect(screen.getByText('99')).toBeInTheDocument());
+
+        mockActions.getAdminStats.mockRejectedValueOnce({ message: 'Stats down' });
+        fireEvent.click(screen.getByRole('button', { name: 'Refresh Stats' }));
+        await waitFor(() => expect(screen.getByText('Stats down')).toBeInTheDocument());
+
+        mockActions.getAdminStats.mockRejectedValueOnce({});
+        fireEvent.click(screen.getByRole('button', { name: 'Refresh Stats' }));
+        await waitFor(() =>
+            expect(screen.getByText('Unable to load live analytics.')).toBeInTheDocument()
+        );
 
         // Filter tabs
         fireEvent.click(screen.getByRole('button', { name: 'Published (1)' }));
@@ -110,7 +228,7 @@ describe('pages/blogs/dashboard', () => {
             expect(mockActions.updateBlog).toHaveBeenCalledWith('b2', { status: 'published' });
         });
 
-        // Toggle published -> draft (failure with message & without message)
+        // Toggle published -> draft (failure with and without message)
         mockActions.updateBlog.mockRejectedValueOnce({ message: 'Toggle failed' });
         fireEvent.click(screen.getAllByRole('button', { name: 'Unpublish' })[0]);
         await waitFor(() => {
@@ -150,9 +268,53 @@ describe('pages/blogs/dashboard', () => {
         });
     });
 
-    it('renders empty state when blogs prop is empty or non-array', () => {
-        render(<BlogDashboard auth={ADMIN_AUTH} blogs={null} loadError="Offline" />);
+    it('renders empty states and retries stats automatically when initial stats are null', async () => {
+        mockActions.getAdminStats.mockResolvedValueOnce({
+            visits: {
+                total: 0,
+                today: 0,
+                last7Days: 0,
+                last30Days: 0,
+                dailySeries: null,
+                topPages: null,
+            },
+            blogs: { total: 0, published: 0, drafts: 0, totalComments: 0, uniqueTags: 0 },
+            portfolios: { total: 0, currentRoles: 0, uniqueCompanies: 0, uniqueTechCount: 0 },
+        });
+
+        const { unmount } = render(
+            <AdminDashboard
+                auth={ADMIN_AUTH}
+                blogs={null}
+                portfolios={[
+                    { id: 'p-fb-1', title: 'Fallback Role', company: 'Acme', startDate: '2025-01-01', endDate: null },
+                    { id: 'p-fb-2', title: 'No Company', company: '', startDate: '', endDate: '2024-01-01' },
+                ]}
+                stats={null}
+                loadError="Offline"
+            />
+        );
+
+        await waitFor(() => expect(mockActions.getAdminStats).toHaveBeenCalledTimes(1));
         expect(screen.getByText('Offline')).toBeInTheDocument();
         expect(screen.getByText('No posts in this view')).toBeInTheDocument();
+        expect(
+            screen.getByText('Daily traffic bars will appear once visit stats load.')
+        ).toBeInTheDocument();
+        expect(
+            screen.getByText('Visits will appear here as readers browse public pages.')
+        ).toBeInTheDocument();
+
+        unmount();
+        render(
+            <AdminDashboard
+                auth={ADMIN_AUTH}
+                blogs={null}
+                portfolios={null}
+                stats={SAMPLE_STATS}
+                loadError={null}
+            />
+        );
+        expect(screen.getByText('No portfolio entries yet')).toBeInTheDocument();
     });
 });
