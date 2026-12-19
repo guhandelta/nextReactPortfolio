@@ -14,6 +14,7 @@ import App from 'next/app';
 import Router from 'next/router';
 import auth0 from '../services/auth0';
 import { recordPageVisit } from '../actions';
+import SneakyNinja from '../components/shared/SneakyNinja';
 
 // Styling
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -56,7 +57,10 @@ export default class MyApp extends App{
 
         // UPGRADE (Next.js 7 -> 16): Removed deprecated `<Container>` wrapper and render `<Component>` directly.
         return(
-            <Component {...pageProps} auth={auth} />
+            <>
+                <Component {...pageProps} auth={auth} />
+                <SneakyNinja />
+            </>
         )
     }
 }

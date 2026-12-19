@@ -47,6 +47,7 @@ export default defineConfig({
                 'components/hoc/withAuth.js',
                 'components/shared/ThemeSwitcher.js',
                 'components/shared/Header.js',
+                'components/shared/SneakyNinja.js',
                 'components/videos/VideoGallery.js',
                 'components/portfolios/PortfolioCard.js',
                 'components/portfolios/PortfolioCreateForm.js',

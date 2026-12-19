@@ -49,6 +49,18 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         expect(homeHtml).toContain('theme-switcher');
         expect(homeHtml).toContain('href="/videos"');
 
+        // Confirm the SneakyNinja overlay styles are compiled into the served CSS bundle
+        const cssMatches = [...homeHtml.matchAll(/href="(\/_next\/static\/chunks\/[^"]+\.css)"/g)];
+        expect(cssMatches.length).toBeGreaterThan(0);
+        let combinedCss = '';
+        for (const match of cssMatches) {
+            const cssRes = await fetch(`${BASE_URL}${match[1]}`);
+            expect(cssRes.status).toBe(200);
+            combinedCss += await cssRes.text();
+        }
+        expect(combinedCss).toContain('.sneaky-ninja-layer');
+        expect(combinedCss).toContain('.sneaky-ninja-dialog');
+
         const about = await fetch(`${BASE_URL}/about`);
         expect(about.status).toBe(200);
         const aboutHtml = await about.text();
