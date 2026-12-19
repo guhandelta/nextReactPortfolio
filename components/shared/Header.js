@@ -11,6 +11,7 @@ import {
     } from 'reactstrap';
 import auth0 from '../../services/auth0';
 import { isAdminUser } from '../../helpers/authUtils';
+import ThemeSwitcher from './ThemeSwitcher';
 
 const BstrNavLink = (props) => {
     const { route, title } = props;  //  .Login} 
@@ -61,7 +62,7 @@ export default class Example extends React.Component {
           <NavbarToggler onClick={this.toggle} />
           <Collapse isOpen={this.state.isOpen} navbar>
             {/* UPGRADE (Bootstrap 4 -> 5 / reactstrap 6 -> 9): Replaced `ml-auto` with `ms-auto` for right-aligned nav items. */}
-            <Nav className="ms-auto" navbar>
+            <Nav className="ms-auto align-items-md-center" navbar>
               <NavItem  className="port-navbar-item">
                 <BstrNavLink route="/" title="Home" />     
               </NavItem>
@@ -92,6 +93,9 @@ export default class Example extends React.Component {
                   <Logout />     
                 </NavItem>
               }
+              <NavItem className="port-navbar-item port-navbar-theme-item">
+                <ThemeSwitcher />
+              </NavItem>
             </Nav>
           </Collapse>
         </Navbar>

@@ -1,26 +1,26 @@
 // ============================================================================
 // Admin Studio, Blog Editor & Portfolio CRUD — Calm, Low-Glare Palette
 // ============================================================================
-$adm-bg: #e6e9ef;
-$adm-surface: #f4f5f8;
-$adm-input-bg: #fafbfc;
-$adm-ink: #1e293b;
-$adm-body: #3e4c5e;
-$adm-muted: #5d6c80;
-$adm-border: rgba(30, 41, 59, 0.12);
-$adm-accent: #4c52a8;
-$adm-accent-soft: #e5e7f6;
+$adm-bg: var(--theme-bg);
+$adm-surface: var(--theme-surface);
+$adm-input-bg: var(--theme-input-bg);
+$adm-ink: var(--theme-ink);
+$adm-body: var(--theme-body);
+$adm-muted: var(--theme-muted);
+$adm-border: var(--theme-border);
+$adm-accent: var(--theme-accent);
+$adm-accent-soft: var(--theme-accent-soft);
 $adm-danger: #b91c1c;
 $adm-danger-soft: #fee2e2;
-$adm-gold: #d4a64a;
-$adm-teal: #2a9d8f;
+$adm-gold: var(--theme-gold);
+$adm-teal: var(--theme-teal);
 
 .admin-page {
   min-height: 100vh;
   padding: 128px 0 92px;
   background:
-    radial-gradient(circle at 12% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 88% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 12% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 88% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $adm-bg;
   color: $adm-ink;
 
@@ -100,7 +100,7 @@ $adm-teal: #2a9d8f;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: $adm-accent;
+    background: var(--theme-accent-btn);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -110,7 +110,7 @@ $adm-teal: #2a9d8f;
     border: none;
 
     &:hover {
-      background: #3d4396;
+      background: var(--theme-accent-btn-hover);
       color: #ffffff;
     }
   }
@@ -336,7 +336,7 @@ $adm-teal: #2a9d8f;
   }
 
   .admin-preview-pane {
-    background: #ffffff;
+    background: var(--theme-surface-elevated);
     border: 1px solid $adm-border;
     border-radius: 12px;
     padding: 24px 28px;

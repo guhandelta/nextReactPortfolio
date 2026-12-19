@@ -1,38 +1,38 @@
 // ============================================================================
 // Portfolios Listing Page (/portfolios) — Calm, Low-Glare Editorial Palette
 // ============================================================================
-$pf-bg: #e6e9ef;
-$pf-surface: #f4f5f8;
-$pf-surface-hover: #f8f9fb;
-$pf-chip-bg: #e8ecf2;
-$pf-ink: #1e293b;
-$pf-body: #3e4c5e;
-$pf-muted: #5d6c80;
-$pf-border: rgba(30, 41, 59, 0.11);
-$pf-accent: #4c52a8;
-$pf-accent-soft: #e5e7f6;
-$pf-ink-strong: #0f172a;
-$pf-accent-strong: #282e78;
-$pf-gold: #d4a64a;
-$pf-teal: #2a9d8f;
+$pf-bg: var(--theme-bg);
+$pf-surface: var(--theme-surface);
+$pf-surface-hover: var(--theme-surface-hover);
+$pf-chip-bg: var(--theme-chip-bg);
+$pf-ink: var(--theme-ink);
+$pf-body: var(--theme-body);
+$pf-muted: var(--theme-muted);
+$pf-border: var(--theme-border);
+$pf-accent: var(--theme-accent);
+$pf-accent-soft: var(--theme-accent-soft);
+$pf-ink-strong: var(--theme-ink-strong);
+$pf-accent-strong: var(--theme-accent-strong);
+$pf-gold: var(--theme-gold);
+$pf-teal: var(--theme-teal);
 $pf-hover-outline:
-  -2px -2px 0 #ffffff,
-   0   -2.5px 0 #ffffff,
-   2px -2px 0 #ffffff,
-   2.5px 0  0 #ffffff,
-   2px  2px 0 #ffffff,
-   0    2.5px 0 #ffffff,
-  -2px  2px 0 #ffffff,
-  -2.5px 0  0 #ffffff,
-  -1.5px -2.2px 0 #ffffff,
-   1.5px -2.2px 0 #ffffff,
-   2.2px -1.5px 0 #ffffff,
-   2.2px  1.5px 0 #ffffff,
-   1.5px  2.2px 0 #ffffff,
-  -1.5px  2.2px 0 #ffffff,
-  -2.2px  1.5px 0 #ffffff,
-  -2.2px -1.5px 0 #ffffff,
-   0    0   6px rgba(255, 255, 255, 0.95);
+  -2px -2px 0 var(--theme-outline),
+   0   -2.5px 0 var(--theme-outline),
+   2px -2px 0 var(--theme-outline),
+   2.5px 0  0 var(--theme-outline),
+   2px  2px 0 var(--theme-outline),
+   0    2.5px 0 var(--theme-outline),
+  -2px  2px 0 var(--theme-outline),
+  -2.5px 0  0 var(--theme-outline),
+  -1.5px -2.2px 0 var(--theme-outline),
+   1.5px -2.2px 0 var(--theme-outline),
+   2.2px -1.5px 0 var(--theme-outline),
+   2.2px  1.5px 0 var(--theme-outline),
+   1.5px  2.2px 0 var(--theme-outline),
+  -1.5px  2.2px 0 var(--theme-outline),
+  -2.2px  1.5px 0 var(--theme-outline),
+  -2.2px -1.5px 0 var(--theme-outline),
+   0    0   6px var(--theme-outline-glow);
 
 @mixin pf-card-hover-legibility {
   .portfolio-card-company {
@@ -41,9 +41,9 @@ $pf-hover-outline:
     text-shadow: $pf-hover-outline;
 
     @supports (paint-order: stroke fill) {
-      -webkit-text-stroke: 6px #ffffff;
+      -webkit-text-stroke: 6px var(--theme-outline);
       paint-order: stroke fill;
-      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
     }
   }
 
@@ -53,9 +53,9 @@ $pf-hover-outline:
     text-shadow: $pf-hover-outline;
 
     @supports (paint-order: stroke fill) {
-      -webkit-text-stroke: 5px #ffffff;
+      -webkit-text-stroke: 5px var(--theme-outline);
       paint-order: stroke fill;
-      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
     }
   }
 
@@ -67,9 +67,9 @@ $pf-hover-outline:
     text-shadow: $pf-hover-outline;
 
     @supports (paint-order: stroke fill) {
-      -webkit-text-stroke: 4.5px #ffffff;
+      -webkit-text-stroke: 4.5px var(--theme-outline);
       paint-order: stroke fill;
-      text-shadow: 0 1px 3px rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 3px var(--theme-outline-glow);
     }
   }
 
@@ -79,35 +79,35 @@ $pf-hover-outline:
     text-shadow: $pf-hover-outline;
 
     @supports (paint-order: stroke fill) {
-      -webkit-text-stroke: 5px #ffffff;
+      -webkit-text-stroke: 5px var(--theme-outline);
       paint-order: stroke fill;
-      text-shadow: 0 1px 4px rgba(255, 255, 255, 0.95);
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
     }
   }
 
   .portfolio-card-location svg,
   .portfolio-card-cta svg {
-    filter: drop-shadow(0 0 2px #ffffff) drop-shadow(0 0 2px #ffffff);
+    filter: drop-shadow(0 0 2px var(--theme-outline)) drop-shadow(0 0 2px var(--theme-outline));
   }
 
   .portfolio-card-role {
     color: $pf-accent-strong;
     font-weight: 800;
-    background: rgba(235, 237, 250, 0.98);
-    box-shadow: 0 0 0 2.5px #ffffff, 0 2px 8px rgba(15, 23, 42, 0.08);
+    background: var(--theme-role-hover-bg);
+    box-shadow: 0 0 0 2.5px var(--theme-outline), 0 2px 8px rgba(15, 23, 42, 0.08);
   }
 
   .portfolio-card-chip {
     color: $pf-ink-strong;
     font-weight: 700;
-    background: rgba(248, 249, 251, 0.98);
-    border-color: rgba(30, 41, 59, 0.25);
-    box-shadow: 0 0 0 2px #ffffff, 0 2px 6px rgba(15, 23, 42, 0.06);
+    background: var(--theme-chip-hover-bg);
+    border-color: var(--theme-border-strong);
+    box-shadow: 0 0 0 2px var(--theme-outline), 0 2px 6px rgba(15, 23, 42, 0.06);
 
     &.is-more {
       color: $pf-accent-strong;
-      background: rgba(235, 237, 250, 0.98);
-      border-color: rgba(76, 82, 168, 0.28);
+      background: var(--theme-role-hover-bg);
+      border-color: var(--theme-border-strong);
     }
   }
 }
@@ -116,8 +116,8 @@ $pf-hover-outline:
   min-height: 100vh;
   padding: 128px 0 92px;
   background:
-    radial-gradient(circle at 12% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 88% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 12% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 88% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $pf-bg;
   color: $pf-ink;
 
@@ -130,7 +130,7 @@ $pf-hover-outline:
   .portfolio-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #22303e 0%, #2c3e50 60%, #374b5e 100%);
+    background: var(--theme-hero-grad);
     color: #eef1f5;
     border-radius: 22px;
     padding: 40px 44px;
@@ -565,21 +565,21 @@ $pf-hover-outline:
 // ============================================================================
 // Portfolio Detail Page (/portfolio/[id]) — Calm, Low-Glare Case-Study Palette
 // ============================================================================
-$pd-bg: #e6e9ef;
-$pd-surface: #f4f5f8;
-$pd-ink: #1e293b;
-$pd-body: #3e4c5e;
-$pd-muted: #5d6c80;
-$pd-border: rgba(30, 41, 59, 0.11);
-$pd-accent: #4c52a8;
-$pd-accent-soft: #e5e7f6;
-$pd-gold: #d4a64a;
-$pd-teal: #2a9d8f;
+$pd-bg: var(--theme-bg);
+$pd-surface: var(--theme-surface);
+$pd-ink: var(--theme-ink);
+$pd-body: var(--theme-body);
+$pd-muted: var(--theme-muted);
+$pd-border: var(--theme-border);
+$pd-accent: var(--theme-accent);
+$pd-accent-soft: var(--theme-accent-soft);
+$pd-gold: var(--theme-gold);
+$pd-teal: var(--theme-teal);
 
 .portfolio-detail-page {
   background:
-    radial-gradient(circle at 10% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 90% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 10% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 90% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $pd-bg;
   padding: 128px 0 92px;
   color: $pd-ink;
@@ -617,7 +617,7 @@ $pd-teal: #2a9d8f;
   .pd-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #22303e 0%, #2c3e50 60%, #374b5e 100%);
+    background: var(--theme-hero-grad);
     color: #eef1f5;
     border-radius: 22px;
     padding: 40px 44px;
@@ -895,7 +895,7 @@ $pd-teal: #2a9d8f;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: $pd-accent;
+    background: var(--theme-accent-btn);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -905,7 +905,7 @@ $pd-teal: #2a9d8f;
     transition: background-color 0.18s ease, transform 0.18s ease;
 
     &:hover {
-      background: #3d43b5;
+      background: var(--theme-accent-btn-hover);
       color: #ffffff;
       transform: translateY(-1px);
     }

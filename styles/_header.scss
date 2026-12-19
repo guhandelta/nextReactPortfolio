@@ -26,16 +26,16 @@
         text-transform: uppercase;
   
         &.active {
-        color: #dba919;
+        color: var(--theme-navbar-accent);
         }
   
         &:hover, &:focus {
-          color: #dba919;
+          color: var(--theme-navbar-accent);
         }
       }
     }
   }
   .port-navbar.port-nav-base.port-nav-default {
     padding: 30px;
-    background-color: $secondary !important;
+    background-color: var(--theme-navbar-bg) !important;
   }

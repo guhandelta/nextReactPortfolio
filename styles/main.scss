@@ -1,5 +1,6 @@
 @import './shared/fonts';
 @import './shared/colors';
+@import './theme';
 
 //Pages
 @import './index';
@@ -36,14 +37,14 @@ html, body{
 
 .base-page {
     padding: 150px 0px 100px 0px;
-    color: #000;
-    background-color: #ecedee;
+    color: var(--theme-ink);
+    background-color: var(--theme-bg);
     min-height: 100vh;
 
     .page-header {
         .page-header-title {
         font-weight: 700;
-        color: black;
+        color: var(--theme-ink);
         display: inline-block;
         margin-bottom: 20px;
         }

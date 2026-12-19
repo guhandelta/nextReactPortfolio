@@ -2,21 +2,21 @@
 // Blog Listing & Article Detail — Editorial Magazine Styling
 // ============================================================================
 
-$blog-bg: #f6f7fb;
-$blog-surface: #ffffff;
-$blog-ink: #0f172a;
-$blog-ink-body: #334155;
-$blog-ink-muted: #64748b;
-$blog-border: rgba(15, 23, 42, 0.08);
-$blog-accent: #4e54c8;
-$blog-accent-soft: #eef0ff;
-$blog-gold: $navbar-orange;
-$blog-teal: $primary;
+$blog-bg: var(--theme-bg);
+$blog-surface: var(--theme-surface);
+$blog-ink: var(--theme-ink);
+$blog-ink-body: var(--theme-body);
+$blog-ink-muted: var(--theme-muted);
+$blog-border: var(--theme-border);
+$blog-accent: var(--theme-accent);
+$blog-accent-soft: var(--theme-accent-soft);
+$blog-gold: var(--theme-gold);
+$blog-teal: var(--theme-teal);
 
 .blog-page {
     background:
-        radial-gradient(circle at 12% 0%, rgba(78, 84, 200, 0.07) 0%, transparent 42%),
-        radial-gradient(circle at 88% 8%, rgba(219, 169, 25, 0.08) 0%, transparent 38%),
+        radial-gradient(circle at 12% 0%, var(--theme-glow-a) 0%, transparent 42%),
+        radial-gradient(circle at 88% 8%, var(--theme-glow-b) 0%, transparent 38%),
         $blog-bg;
     padding: 130px 0 96px;
     color: $blog-ink;
@@ -32,7 +32,7 @@ $blog-teal: $primary;
 .blog-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #1b2838 0%, $secondary 58%, #354b63 100%);
+    background: var(--theme-hero-grad);
     color: $white;
     border-radius: 24px;
     padding: 48px 52px;
@@ -773,8 +773,8 @@ $blog-teal: $primary;
     code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         font-size: 0.88em;
-        color: #4338ca;
-        background: #eef2ff;
+        color: $blog-accent;
+        background: $blog-accent-soft;
         padding: 2px 7px;
         border-radius: 6px;
     }
@@ -1077,8 +1077,8 @@ $blog-teal: $primary;
 // ----------------------------------------------------------------------------
 .blog-comments {
     margin-top: 32px;
-    background: #f4f5f8;
-    border: 1px solid rgba(30, 41, 59, 0.11);
+    background: var(--theme-surface);
+    border: 1px solid $blog-border;
     border-radius: 20px;
     padding: 32px 36px;
     box-shadow: 0 8px 24px rgba(15, 23, 42, 0.04);
@@ -1121,7 +1121,7 @@ $blog-teal: $primary;
 }
 
 .blog-comment-form {
-    background: #ffffff;
+    background: var(--theme-surface-elevated);
     border: 1px solid $blog-border;
     border-radius: 14px;
     padding: 16px 18px;
@@ -1147,7 +1147,7 @@ $blog-teal: $primary;
     font-size: 0.95rem;
     line-height: 1.6;
     color: $blog-ink;
-    background: #fafbfc;
+    background: var(--theme-input-bg);
     resize: vertical;
 
     &:focus {
@@ -1172,7 +1172,7 @@ $blog-teal: $primary;
 .blog-comment-submit {
     appearance: none;
     border: none;
-    background: $blog-accent;
+    background: var(--theme-accent-btn);
     color: #ffffff;
     font-family: inherit;
     font-size: 0.86rem;
@@ -1183,7 +1183,7 @@ $blog-teal: $primary;
     transition: background-color 0.18s ease, transform 0.18s ease;
 
     &:hover:not(:disabled) {
-        background: #3d43b5;
+        background: var(--theme-accent-btn-hover);
         transform: translateY(-1px);
     }
 
@@ -1199,7 +1199,7 @@ $blog-teal: $primary;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
-    background: #ffffff;
+    background: var(--theme-surface-elevated);
     border: 1px solid $blog-border;
     border-radius: 14px;
     padding: 18px 20px;
@@ -1212,7 +1212,7 @@ $blog-teal: $primary;
 }
 
 .blog-comment-item {
-    background: #ffffff;
+    background: var(--theme-surface-elevated);
     border: 1px solid $blog-border;
     border-radius: 14px;
     padding: 18px 20px;

@@ -42,7 +42,10 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
     it('renders the Home, About, and CV pages with profile portrait, cert badges, and links', async () => {
         const home = await fetch(`${BASE_URL}/`);
         expect(home.status).toBe(200);
-        expect(await home.text()).toContain('Full Stack Web Developer');
+        const homeHtml = await home.text();
+        expect(homeHtml).toContain('Full Stack Web Developer');
+        expect(homeHtml).toContain('meta name="color-scheme" content="light dark"');
+        expect(homeHtml).toContain('theme-switcher');
 
         const about = await fetch(`${BASE_URL}/about`);
         expect(about.status).toBe(200);

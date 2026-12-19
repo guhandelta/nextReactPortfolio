@@ -38,8 +38,10 @@ export default defineConfig({
             include: [
                 'helpers/authUtils.js',
                 'helpers/blogUtils.js',
+                'helpers/theme.js',
                 'helpers/utils.js',
                 'components/hoc/withAuth.js',
+                'components/shared/ThemeSwitcher.js',
                 'components/portfolios/PortfolioCard.js',
                 'components/portfolios/PortfolioCreateForm.js',
                 'components/blog/BlogComments.js',
