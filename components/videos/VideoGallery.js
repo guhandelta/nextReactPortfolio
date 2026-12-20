@@ -1,7 +1,8 @@
-import React, { useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { isSafeHttpUrl } from '../../helpers/utils';
 
 const DEFAULT_CHANNEL_URL = 'https://www.youtube.com/guhandelta';
+const YOUTUBE_VIDEO_ID_PATTERN = /^[A-Za-z0-9_-]{6,20}$/;
 
 /**
  * Resolves a validated YouTube watch URL for a video entry.
@@ -17,6 +18,21 @@ export function resolveVideoWatchUrl(video) {
         return `https://www.youtube.com/watch?v=${encodeURIComponent(video.videoId.trim())}`;
     }
     return DEFAULT_CHANNEL_URL;
+}
+
+/**
+ * Builds a privacy-enhanced muted interactive YouTube embed URL for inline hover playback.
+ * Returns an empty string when `video.videoId` is missing or malformed.
+ *
+ * @param {{ videoId?: string } | null | undefined} video
+ * @returns {string}
+ */
+export function resolveVideoEmbedUrl(video) {
+    const id = typeof video?.videoId === 'string' ? video.videoId.trim() : '';
+    if (!YOUTUBE_VIDEO_ID_PATTERN.test(id)) {
+        return '';
+    }
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}?autoplay=1&mute=1&controls=1&playsinline=1&rel=0`;
 }
 
 /**
@@ -42,6 +58,14 @@ export function resolveHighResThumbnail(video, useFallback = false) {
     return '';
 }
 
+function prefersReducedMotion() {
+    return Boolean(
+        typeof window !== 'undefined' &&
+            typeof window.matchMedia === 'function' &&
+            window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+}
+
 const VideoCardImage = ({ video, eager = false }) => {
     const [useFallback, setUseFallback] = useState(false);
     const src = resolveHighResThumbnail(video, useFallback);
@@ -59,20 +83,86 @@ const VideoCardImage = ({ video, eager = false }) => {
     );
 };
 
+const VideoCardMedia = ({ video, eager = false, isPlaying, iframeLoaded, onIframeLoad }) => {
+    const embedUrl = isPlaying ? resolveVideoEmbedUrl(video) : '';
+
+    return (
+        <div className="yt-card-media">
+            <VideoCardImage video={video} eager={eager} />
+            {embedUrl && (
+                <iframe
+                    className={`yt-card-iframe${iframeLoaded ? ' is-loaded' : ''}`}
+                    src={embedUrl}
+                    title={video.title ? `${video.title} inline player` : 'YouTube video player'}
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    allowFullScreen
+                    onLoad={onIframeLoad}
+                />
+            )}
+        </div>
+    );
+};
+
 /**
  * YouTube video gallery displaying the newest video as a full-width "Latest upload"
  * hero card followed by a responsive 3-column "More uploads" grid.
  *
- * Uses the stretched-link pattern so each card has a single accessible destination
- * link (`Watch on YouTube`) while remaining clickable across its entire surface.
+ * Uses a privacy-enhanced façade pattern: hovering a card for `hoverDelayMs` mounts
+ * a muted interactive `youtube-nocookie.com` player elevated above the stretched-link
+ * overlay so inline controls work while the title/CTA still open YouTube directly.
  *
- * @param {{ videos?: Array<any>, channelUrl?: string, loadError?: string | null }} props
+ * @param {{ videos?: Array<any>, channelUrl?: string, loadError?: string | null, hoverDelayMs?: number }} props
  */
 export default function VideoGallery({
     videos = [],
     channelUrl = DEFAULT_CHANNEL_URL,
     loadError = null,
+    hoverDelayMs = 350,
 }) {
+    const [activeCardKey, setActiveCardKey] = useState(null);
+    const [iframeLoaded, setIframeLoaded] = useState(false);
+    const hoverTimerRef = useRef(null);
+
+    const clearHoverTimer = useCallback(() => {
+        if (hoverTimerRef.current) {
+            clearTimeout(hoverTimerRef.current);
+            hoverTimerRef.current = null;
+        }
+    }, []);
+
+    useEffect(() => () => clearHoverTimer(), [clearHoverTimer]);
+
+    const handleCardMouseEnter = useCallback(
+        (cardKey, video) => {
+            clearHoverTimer();
+            const embedUrl = resolveVideoEmbedUrl(video);
+            if (!embedUrl || prefersReducedMotion()) {
+                setActiveCardKey(null);
+                setIframeLoaded(false);
+                return;
+            }
+            if (activeCardKey === cardKey) {
+                return;
+            }
+            setActiveCardKey(null);
+            setIframeLoaded(false);
+            hoverTimerRef.current = setTimeout(() => {
+                setIframeLoaded(false);
+                setActiveCardKey(cardKey);
+            }, hoverDelayMs);
+        },
+        [activeCardKey, clearHoverTimer, hoverDelayMs]
+    );
+
+    const handleCardMouseLeave = useCallback(() => {
+        clearHoverTimer();
+        if (document.fullscreenElement) {
+            return;
+        }
+        setActiveCardKey(null);
+        setIframeLoaded(false);
+    }, [clearHoverTimer]);
+
     const safeChannelUrl = isSafeHttpUrl(channelUrl) ? channelUrl.trim() : DEFAULT_CHANNEL_URL;
     const list = Array.isArray(videos) ? videos : [];
 
@@ -110,6 +200,7 @@ export default function VideoGallery({
     }
 
     const [latestVideo, ...moreVideos] = list;
+    const isFeaturedPlaying = activeCardKey === 'featured';
 
     return (
         <div className="yt-shell">
@@ -128,8 +219,18 @@ export default function VideoGallery({
                 </a>
             </header>
 
-            <article className="yt-featured-card">
-                <VideoCardImage video={latestVideo} eager={true} />
+            <article
+                className={`yt-featured-card${isFeaturedPlaying ? ' is-playing' : ''}`}
+                onMouseEnter={() => handleCardMouseEnter('featured', latestVideo)}
+                onMouseLeave={handleCardMouseLeave}
+            >
+                <VideoCardMedia
+                    video={latestVideo}
+                    eager={true}
+                    isPlaying={isFeaturedPlaying}
+                    iframeLoaded={iframeLoaded}
+                    onIframeLoad={() => setIframeLoaded(true)}
+                />
                 <div className="yt-featured-body">
                     <span className="yt-latest-kicker">Latest upload</span>
                     <h2 className="yt-featured-title">
@@ -154,26 +255,40 @@ export default function VideoGallery({
                         More uploads
                     </h2>
                     <div className="yt-grid">
-                        {moreVideos.map((video, index) => (
-                            <article key={video.videoId || index} className="yt-video-card">
-                                <VideoCardImage video={video} />
-                                <div className="yt-video-body">
-                                    <h3 className="yt-video-title">
-                                        <a
-                                            href={resolveVideoWatchUrl(video)}
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            className="yt-card-link"
-                                        >
-                                            {video.title}
-                                        </a>
-                                    </h3>
-                                    <span className="yt-watch-cta" aria-hidden="true">
-                                        Watch on YouTube &#8599;
-                                    </span>
-                                </div>
-                            </article>
-                        ))}
+                        {moreVideos.map((video, index) => {
+                            const cardKey = `grid-${video.videoId || index}`;
+                            const isPlaying = activeCardKey === cardKey;
+                            return (
+                                <article
+                                    key={video.videoId || index}
+                                    className={`yt-video-card${isPlaying ? ' is-playing' : ''}`}
+                                    onMouseEnter={() => handleCardMouseEnter(cardKey, video)}
+                                    onMouseLeave={handleCardMouseLeave}
+                                >
+                                    <VideoCardMedia
+                                        video={video}
+                                        isPlaying={isPlaying}
+                                        iframeLoaded={iframeLoaded}
+                                        onIframeLoad={() => setIframeLoaded(true)}
+                                    />
+                                    <div className="yt-video-body">
+                                        <h3 className="yt-video-title">
+                                            <a
+                                                href={resolveVideoWatchUrl(video)}
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                className="yt-card-link"
+                                            >
+                                                {video.title}
+                                            </a>
+                                        </h3>
+                                        <span className="yt-watch-cta" aria-hidden="true">
+                                            Watch on YouTube &#8599;
+                                        </span>
+                                    </div>
+                                </article>
+                            );
+                        })}
                     </div>
                 </section>
             )}

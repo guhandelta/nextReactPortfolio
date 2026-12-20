@@ -60,6 +60,7 @@ describe('Next.js Portfolio UI E2E (against live Cloudflare Workers API)', () =>
         }
         expect(combinedCss).toContain('.sneaky-ninja-layer');
         expect(combinedCss).toContain('.sneaky-ninja-dialog');
+        expect(combinedCss).toContain('.yt-card-iframe');
         expect(combinedCss).toContain('--theme-status-teal-ink');
         expect(combinedCss).toContain('--theme-status-teal-label');
         const availMatch = combinedCss.match(/\.about-availability\{[^}]+\}/);
