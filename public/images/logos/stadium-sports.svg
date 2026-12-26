@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180">
+  <g fill="none" fill-rule="evenodd">
+    <path d="M88 38L134 56V96C134 124 114 142 88 152C62 142 42 124 42 96V56L88 38Z" fill="#1B2A4A"/>
+    <path d="M88 62L95 82H116L99 94L105 114L88 102L71 114L77 94L60 82H81L88 62Z" fill="#C8102E"/>
+    <text x="150" y="88" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="38" font-weight="900" letter-spacing="2" fill="#1B2A4A">STADIUM</text>
+    <text x="152" y="120" font-family="system-ui, -apple-system, Segoe UI, Helvetica, Arial, sans-serif" font-size="22" font-weight="800" letter-spacing="6" fill="#C8102E">SPORTS</text>
+  </g>
+</svg>

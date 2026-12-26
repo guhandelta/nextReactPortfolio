@@ -50,7 +50,7 @@ class BlogEdit extends React.Component {
             if (updated?.status === 'published' && updated?.slug) {
                 Router.push(`/blog/${updated.slug}`);
             } else {
-                Router.push('/blogs/dashboard');
+                Router.push('/admin');
             }
         } catch (err) {
             this.setState({
@@ -69,8 +69,8 @@ class BlogEdit extends React.Component {
                 <BasePage className="admin-page">
                     <div className="admin-shell">
                         <div className="admin-top-bar">
-                            <Link href="/blogs/dashboard" className="admin-back-link">
-                                &larr; Back to Blog Dashboard
+                            <Link href="/admin" className="admin-back-link">
+                                &larr; Back to Admin Dashboard
                             </Link>
                         </div>
 
@@ -81,7 +81,7 @@ class BlogEdit extends React.Component {
                                     We couldn&apos;t load this blog post. Make sure you are signed
                                     in as the post owner.
                                 </p>
-                                <Link href="/blogs/dashboard" className="admin-btn-primary">
+                                <Link href="/admin" className="admin-btn-primary">
                                     Return to Dashboard
                                 </Link>
                             </div>

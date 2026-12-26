@@ -11,7 +11,10 @@
 import React from 'react';
 // UPGRADE (Next.js 7 -> 16): Removed `{ Container }` import from `next/app` (deprecated in Next.js 9 and removed in Next.js 10+).
 import App from 'next/app';
+import Router from 'next/router';
 import auth0 from '../services/auth0';
+import { recordPageVisit } from '../actions';
+import SneakyNinja from '../components/shared/SneakyNinja';
 
 // Styling
 import 'bootstrap/dist/css/bootstrap.min.css';
@@ -22,7 +25,6 @@ import '../styles/main.scss';
 
 export default class MyApp extends App{
     static async getInitialProps({Component, router, ctx}){
-        let pageProps = {}
         // getInitialProps is a best choice to check if the user is authenticated or not, as it runs on both the client and server,-
         //- for every pages in the application
         // UPGRADE (Next.js 7 -> 16): Replaced deprecated `process.browser` (removed in modern Next.js/webpack 5/Turbopack)
@@ -30,13 +32,24 @@ export default class MyApp extends App{
         const user = typeof window !== 'undefined' ? await auth0.clientAuth() : await auth0.serverAuth(ctx.req);
         // Check the enviroment where getInitialProps() is currently executed and call the appropriate Authenticaiton fn() 
 
-        if(Component.getInitialProps){ // Check if the component has getInitialProps()
-            pageProps = await Component.getInitialProps(ctx) // Get the parameters for the page here
-        }
+        const pageProps = Component.getInitialProps ? await Component.getInitialProps(ctx) : {}; // Get the parameters for the page here
 
         const auth = { user, isAuthenticated: !!user }; // Retrieve isAuthenticated value
 
         return { pageProps, auth }; // Pass the page params as props
+    }
+
+    handleRouteChange = (url) => {
+        recordPageVisit(url);
+    };
+
+    componentDidMount() {
+        recordPageVisit(window.location.pathname);
+        Router.events.on('routeChangeComplete', this.handleRouteChange);
+    }
+
+    componentWillUnmount() {
+        Router.events.off('routeChangeComplete', this.handleRouteChange);
     }
 
     render(){
@@ -44,7 +57,10 @@ export default class MyApp extends App{
 
         // UPGRADE (Next.js 7 -> 16): Removed deprecated `<Container>` wrapper and render `<Component>` directly.
         return(
-            <Component {...pageProps} auth={auth} />
+            <>
+                <Component {...pageProps} auth={auth} />
+                <SneakyNinja />
+            </>
         )
     }
 }

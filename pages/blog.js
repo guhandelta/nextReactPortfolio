@@ -204,11 +204,11 @@ class Blog extends React.Component {
                                 </p>
                                 {isAdmin && (
                                     <div className="admin-hero-actions">
-                                        <Link href="/blogs/new" className="admin-hero-btn">
+                                        <Link href="/admin/create-blog" className="admin-hero-btn">
                                             + Write Post
                                         </Link>
                                         <Link
-                                            href="/blogs/dashboard"
+                                            href="/admin"
                                             className="admin-hero-btn is-outline"
                                         >
                                             Manage Blogs

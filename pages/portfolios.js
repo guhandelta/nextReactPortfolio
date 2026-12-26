@@ -111,7 +111,7 @@ class Portfolios extends React.Component {
                                     </p>
                                     {isAdmin && (
                                         <div className="admin-hero-actions">
-                                            <Link href="/portfolioNew" className="admin-hero-btn">
+                                            <Link href="/admin/create-portfolio" className="admin-hero-btn">
                                                 + New Portfolio Entry
                                             </Link>
                                         </div>

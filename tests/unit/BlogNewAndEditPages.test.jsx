@@ -51,15 +51,15 @@ vi.mock('../../components/blog/BlogEditorForm', () => ({
     blogToFormValues: (b) => b,
 }));
 
-import BlogNew from '../../pages/blogs/new';
+import BlogNew from '../../pages/admin/create-blog';
 import BlogEdit from '../../pages/blogs/[id]/edit';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
-    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
-describe('pages/blogs/new & pages/blogs/[id]/edit', () => {
+describe('pages/admin/create-blog & pages/blogs/[id]/edit', () => {
     beforeEach(() => {
         mocks.push.mockReset();
         mocks.createBlog.mockReset();
@@ -76,7 +76,7 @@ describe('pages/blogs/new & pages/blogs/[id]/edit', () => {
 
         mocks.createBlog.mockResolvedValueOnce({ status: 'draft', slug: null });
         fireEvent.click(screen.getByRole('button', { name: 'Create Post' }));
-        await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/blogs/dashboard'));
+        await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/admin'));
 
         mocks.createBlog.mockRejectedValueOnce({ message: 'Validation error' });
         fireEvent.click(screen.getByRole('button', { name: 'Create Post' }));
@@ -128,7 +128,7 @@ describe('pages/blogs/new & pages/blogs/[id]/edit', () => {
 
         mocks.updateBlog.mockResolvedValueOnce({ status: 'draft', slug: null });
         fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));
-        await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/blogs/dashboard'));
+        await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/admin'));
 
         mocks.updateBlog.mockRejectedValueOnce({ message: 'Slug conflict' });
         fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }));

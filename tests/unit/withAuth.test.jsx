@@ -32,7 +32,7 @@ describe('components/hoc/withAuth', () => {
             <Wrapped
                 auth={{
                     isAuthenticated: true,
-                    user: { 'https://guhaprasaanth.com/roles': ['viewer'] },
+                    user: { 'https://guhaprasaanth-portfolio.com/roles': ['viewer'] },
                 }}
             />
         );
@@ -49,7 +49,7 @@ describe('components/hoc/withAuth', () => {
                 greeting="Hello Admin"
                 auth={{
                     isAuthenticated: true,
-                    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+                    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
                 }}
             />
         );

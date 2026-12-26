@@ -5,7 +5,7 @@
  * where roles are issued as a string array under `${AUTH0_NAMESPACE}/roles`.
  */
 const AUTH0_NAMESPACE = (
-    process.env.NEXT_PUBLIC_AUTH0_NAMESPACE || 'https://guhaprasaanth.com'
+    process.env.NEXT_PUBLIC_AUTH0_NAMESPACE || 'https://guhaprasaanth-portfolio.com'
 ).replace(/\/+$/, '');
 
 /**

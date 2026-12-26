@@ -4,6 +4,32 @@
         flex-wrap: wrap;
         gap: 0.5rem;
         align-items: center;
+
+        .btn-primary {
+            background-color: var(--theme-accent-btn);
+            border-color: var(--theme-accent-btn);
+            color: #ffffff;
+
+            &:hover,
+            &:focus-visible {
+                background-color: var(--theme-accent-btn-hover);
+                border-color: var(--theme-accent-btn-hover);
+                color: #ffffff;
+            }
+        }
+
+        .btn-outline-secondary {
+            color: var(--theme-ink);
+            background-color: var(--theme-surface);
+            border-color: var(--theme-border-strong);
+
+            &:hover,
+            &:focus-visible {
+                color: var(--theme-accent-strong);
+                background-color: var(--theme-accent-soft);
+                border-color: var(--theme-accent);
+            }
+        }
     }
 
     .cv-frame-wrapper {

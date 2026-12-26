@@ -1,26 +1,26 @@
 // ============================================================================
 // Admin Studio, Blog Editor & Portfolio CRUD — Calm, Low-Glare Palette
 // ============================================================================
-$adm-bg: #e6e9ef;
-$adm-surface: #f4f5f8;
-$adm-input-bg: #fafbfc;
-$adm-ink: #1e293b;
-$adm-body: #3e4c5e;
-$adm-muted: #5d6c80;
-$adm-border: rgba(30, 41, 59, 0.12);
-$adm-accent: #4c52a8;
-$adm-accent-soft: #e5e7f6;
-$adm-danger: #b91c1c;
-$adm-danger-soft: #fee2e2;
-$adm-gold: #d4a64a;
-$adm-teal: #2a9d8f;
+$adm-bg: var(--theme-bg);
+$adm-surface: var(--theme-surface);
+$adm-input-bg: var(--theme-input-bg);
+$adm-ink: var(--theme-ink);
+$adm-body: var(--theme-body);
+$adm-muted: var(--theme-muted);
+$adm-border: var(--theme-border);
+$adm-accent: var(--theme-accent);
+$adm-accent-soft: var(--theme-accent-soft);
+$adm-danger: var(--theme-status-danger-ink);
+$adm-danger-soft: var(--theme-status-danger-bg);
+$adm-gold: var(--theme-gold);
+$adm-teal: var(--theme-teal);
 
 .admin-page {
   min-height: 100vh;
   padding: 128px 0 92px;
   background:
-    radial-gradient(circle at 12% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 88% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 12% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 88% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $adm-bg;
   color: $adm-ink;
 
@@ -96,11 +96,263 @@ $adm-teal: #2a9d8f;
     gap: 10px;
   }
 
+  // Command Center Sections
+  .admin-section {
+    margin-bottom: 34px;
+  }
+
+  .admin-section-heading {
+    margin-bottom: 16px;
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: $adm-ink;
+      margin: 0 0 4px;
+    }
+
+    p {
+      font-size: 0.9rem;
+      color: $adm-muted;
+      margin: 0;
+    }
+
+    &.admin-section-heading-split {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+    }
+  }
+
+  // Create Content Action Cards
+  .admin-create-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 18px;
+  }
+
+  .admin-create-card {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 18px;
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    border-radius: 18px;
+    padding: 24px 26px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.05);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+      border-color: var(--theme-border-strong);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+    }
+
+    h3 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: $adm-ink;
+      margin: 8px 0 6px;
+    }
+
+    p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: $adm-body;
+      margin: 0;
+    }
+  }
+
+  .admin-create-kicker {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $adm-accent;
+    background: $adm-accent-soft;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  // KPI Stat Cards
+  .admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .admin-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    border-radius: 16px;
+    padding: 20px 22px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+  }
+
+  .admin-stat-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $adm-muted;
+  }
+
+  .admin-stat-value {
+    font-size: 1.65rem;
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    color: $adm-ink;
+  }
+
+  .admin-stat-sub {
+    font-size: 0.82rem;
+    color: $adm-body;
+  }
+
+  // 7-Day Traffic & Top Pages
+  .admin-analytics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 18px;
+  }
+
+  .admin-analytics-card {
+    background: $adm-surface;
+    border: 1px solid $adm-border;
+    border-radius: 18px;
+    padding: 22px 24px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.04);
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 700;
+      color: $adm-ink;
+      margin: 0 0 16px;
+    }
+  }
+
+  .admin-empty-hint {
+    font-size: 0.88rem;
+    color: $adm-muted;
+    margin: 0;
+    padding: 18px 0;
+  }
+
+  .admin-bar-chart {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 10px;
+    align-items: end;
+    height: 150px;
+    padding-top: 8px;
+  }
+
+  .admin-bar-col {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    height: 100%;
+  }
+
+  .admin-bar-count {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: $adm-body;
+  }
+
+  .admin-bar-track {
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: $adm-bg;
+    border-radius: 8px;
+    padding: 3px;
+  }
+
+  .admin-bar-fill {
+    width: 100%;
+    min-height: 4px;
+    border-radius: 6px;
+    background: linear-gradient(180deg, $adm-accent 0%, $adm-teal 100%);
+    transition: height 0.28s ease;
+  }
+
+  .admin-bar-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: $adm-muted;
+  }
+
+  .admin-top-pages {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .admin-top-page-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .admin-top-page-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.85rem;
+  }
+
+  .admin-top-page-path {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-weight: 600;
+    color: $adm-ink;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .admin-top-page-count {
+    font-weight: 700;
+    color: $adm-accent;
+  }
+
+  .admin-top-page-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: $adm-bg;
+    overflow: hidden;
+  }
+
+  .admin-top-page-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, $adm-accent 0%, $adm-teal 100%);
+  }
+
   .admin-btn-primary {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    background: $adm-accent;
+    background: var(--theme-accent-btn);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -110,7 +362,7 @@ $adm-teal: #2a9d8f;
     border: none;
 
     &:hover {
-      background: #3d4396;
+      background: var(--theme-accent-btn-hover);
       color: #ffffff;
     }
   }
@@ -155,8 +407,8 @@ $adm-teal: #2a9d8f;
     cursor: pointer;
 
     &.is-active {
-      background: #2c3e50;
-      border-color: #2c3e50;
+      background: var(--theme-accent-btn);
+      border-color: var(--theme-accent-btn);
       color: #ffffff;
     }
   }
@@ -202,13 +454,15 @@ $adm-teal: #2a9d8f;
     border-radius: 999px;
 
     &.is-published {
-      background: rgba(42, 157, 143, 0.14);
-      color: #0f766e;
+      background: var(--theme-status-teal-bg);
+      color: var(--theme-status-teal-label);
+      border: 1px solid var(--theme-status-teal-border);
     }
 
     &.is-draft {
-      background: rgba(212, 166, 74, 0.18);
-      color: #855e14;
+      background: var(--theme-status-gold-bg);
+      color: var(--theme-status-gold-ink);
+      border: 1px solid var(--theme-status-gold-border);
     }
   }
 
@@ -336,7 +590,7 @@ $adm-teal: #2a9d8f;
   }
 
   .admin-preview-pane {
-    background: #ffffff;
+    background: var(--theme-surface-elevated);
     border: 1px solid $adm-border;
     border-radius: 12px;
     padding: 24px 28px;
@@ -353,7 +607,7 @@ $adm-teal: #2a9d8f;
   .admin-empty-card {
     text-align: center;
     background: $adm-surface;
-    border: 1px dashed rgba(30, 41, 59, 0.2);
+    border: 1px dashed var(--theme-border-strong);
     border-radius: 18px;
     padding: 48px 24px;
 
@@ -449,7 +703,7 @@ $adm-teal: #2a9d8f;
 
     &:hover {
       background: $adm-danger-soft;
-      border-color: rgba(185, 28, 28, 0.35);
+      border-color: var(--theme-status-danger-border);
     }
   }
 
@@ -467,7 +721,7 @@ $adm-teal: #2a9d8f;
   gap: 8px;
   background: transparent;
   color: $adm-danger;
-  border: 1px solid rgba(185, 28, 28, 0.32);
+  border: 1px solid var(--theme-status-danger-border);
   font-family: inherit;
   font-weight: 600;
   font-size: 0.88rem;

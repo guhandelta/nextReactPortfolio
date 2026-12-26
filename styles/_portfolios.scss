@@ -1,30 +1,136 @@
 // ============================================================================
 // Portfolios Listing Page (/portfolios) — Calm, Low-Glare Editorial Palette
 // ============================================================================
-$pf-bg: #e6e9ef;
-$pf-surface: #f4f5f8;
-$pf-surface-hover: #f8f9fb;
-$pf-chip-bg: #e8ecf2;
-$pf-ink: #1e293b;
-$pf-body: #3e4c5e;
-$pf-muted: #5d6c80;
-$pf-border: rgba(30, 41, 59, 0.11);
-$pf-accent: #4c52a8;
-$pf-accent-soft: #e5e7f6;
-$pf-gold: #d4a64a;
-$pf-teal: #2a9d8f;
+$pf-bg: var(--theme-bg);
+$pf-surface: var(--theme-surface);
+$pf-surface-hover: var(--theme-surface-hover);
+$pf-chip-bg: var(--theme-chip-bg);
+$pf-ink: var(--theme-ink);
+$pf-body: var(--theme-body);
+$pf-muted: var(--theme-muted);
+$pf-border: var(--theme-border);
+$pf-accent: var(--theme-accent);
+$pf-accent-soft: var(--theme-accent-soft);
+$pf-ink-strong: var(--theme-ink-strong);
+$pf-accent-strong: var(--theme-accent-strong);
+$pf-gold: var(--theme-gold);
+$pf-teal: var(--theme-teal);
+$pf-hover-outline:
+  -2px -2px 0 var(--theme-outline),
+   0   -2.5px 0 var(--theme-outline),
+   2px -2px 0 var(--theme-outline),
+   2.5px 0  0 var(--theme-outline),
+   2px  2px 0 var(--theme-outline),
+   0    2.5px 0 var(--theme-outline),
+  -2px  2px 0 var(--theme-outline),
+  -2.5px 0  0 var(--theme-outline),
+  -1.5px -2.2px 0 var(--theme-outline),
+   1.5px -2.2px 0 var(--theme-outline),
+   2.2px -1.5px 0 var(--theme-outline),
+   2.2px  1.5px 0 var(--theme-outline),
+   1.5px  2.2px 0 var(--theme-outline),
+  -1.5px  2.2px 0 var(--theme-outline),
+  -2.2px  1.5px 0 var(--theme-outline),
+  -2.2px -1.5px 0 var(--theme-outline),
+   0    0   6px var(--theme-outline-glow);
+
+@mixin pf-card-hover-legibility {
+  .portfolio-card-company {
+    color: $pf-accent-strong;
+    font-weight: 800;
+    text-shadow: $pf-hover-outline;
+
+    @supports (paint-order: stroke fill) {
+      -webkit-text-stroke: 6px var(--theme-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
+    }
+  }
+
+  .portfolio-card-summary {
+    color: $pf-ink-strong;
+    font-weight: 700;
+    text-shadow: $pf-hover-outline;
+
+    @supports (paint-order: stroke fill) {
+      -webkit-text-stroke: 5px var(--theme-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
+    }
+  }
+
+  .portfolio-card-location,
+  .portfolio-card-date,
+  .portfolio-card-meta {
+    color: $pf-ink-strong;
+    font-weight: 700;
+    text-shadow: $pf-hover-outline;
+
+    @supports (paint-order: stroke fill) {
+      -webkit-text-stroke: 4.5px var(--theme-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 1px 3px var(--theme-outline-glow);
+    }
+  }
+
+  .portfolio-card-cta {
+    color: $pf-accent-strong;
+    font-weight: 800;
+    text-shadow: $pf-hover-outline;
+
+    @supports (paint-order: stroke fill) {
+      -webkit-text-stroke: 5px var(--theme-outline);
+      paint-order: stroke fill;
+      text-shadow: 0 1px 4px var(--theme-outline-glow);
+    }
+  }
+
+  .portfolio-card-location svg,
+  .portfolio-card-cta svg {
+    filter: drop-shadow(0 0 2px var(--theme-outline)) drop-shadow(0 0 2px var(--theme-outline));
+  }
+
+  .portfolio-card-role {
+    color: $pf-accent-strong;
+    font-weight: 800;
+    background: var(--theme-role-hover-bg);
+    box-shadow: 0 0 0 2.5px var(--theme-outline), 0 2px 8px rgba(15, 23, 42, 0.08);
+  }
+
+  .portfolio-card-chip {
+    color: $pf-ink-strong;
+    font-weight: 700;
+    background: var(--theme-chip-hover-bg);
+    border-color: var(--theme-border-strong);
+    box-shadow: 0 0 0 2px var(--theme-outline), 0 2px 6px rgba(15, 23, 42, 0.06);
+
+    &.is-more {
+      color: $pf-accent-strong;
+      background: var(--theme-role-hover-bg);
+      border-color: var(--theme-border-strong);
+    }
+  }
+}
 
 .portfolio-page {
   min-height: 100vh;
   padding: 128px 0 92px;
   background:
-    radial-gradient(circle at 12% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 88% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 12% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 88% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $pf-bg;
   color: $pf-ink;
 
+  > .container {
+    max-width: 100%;
+    width: 100%;
+    padding-left: 3em;
+    padding-right: 3em;
+  }
+
   .portfolio-shell {
-    max-width: 1120px;
+    max-width: 100%;
+    width: 100%;
     margin: 0 auto;
   }
 
@@ -32,7 +138,7 @@ $pf-teal: #2a9d8f;
   .portfolio-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #22303e 0%, #2c3e50 60%, #374b5e 100%);
+    background: var(--theme-hero-grad);
     color: #eef1f5;
     border-radius: 22px;
     padding: 40px 44px;
@@ -172,7 +278,7 @@ $pf-teal: #2a9d8f;
   // Responsive Grid
   .portfolio-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
     gap: 22px;
   }
 
@@ -180,6 +286,15 @@ $pf-teal: #2a9d8f;
     display: flex;
     text-decoration: none;
     color: inherit;
+
+    &:focus-visible .portfolio-card {
+      .portfolio-card-bg-logo {
+        opacity: 0.4;
+        transform: translate3d(0, 0, 0) scale(1);
+      }
+
+      @include pf-card-hover-legibility;
+    }
   }
 
   // Modern Portfolio Card
@@ -220,13 +335,64 @@ $pf-teal: #2a9d8f;
         opacity: 1;
       }
 
-      .portfolio-card-company {
-        color: $pf-accent;
+      .portfolio-card-bg-logo {
+        opacity: 0.4;
+        transform: translate3d(0, 0, 0) scale(1);
       }
+
+      @include pf-card-hover-legibility;
 
       .portfolio-card-cta svg {
         transform: translateX(4px);
       }
+    }
+
+    &-bg-logo {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: none;
+      opacity: 0;
+      transform: translate3d(0, 42%, 0) scale(0.35);
+      transform-origin: center center;
+      will-change: transform, opacity;
+      transition:
+        opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+
+      img {
+        width: 70%;
+        height: 70%;
+        object-fit: contain;
+        border-radius: 16px;
+        filter: drop-shadow(0 10px 22px rgba(15, 23, 42, 0.08));
+      }
+
+      .portfolio-card-bg-monogram {
+        font-size: clamp(5.5rem, 12vw, 8.5rem);
+        font-weight: 800;
+        letter-spacing: -0.04em;
+        color: $pf-accent;
+        user-select: none;
+        line-height: 1;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transform: none;
+        transition: opacity 0.2s ease;
+      }
+    }
+
+    &-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
     }
 
     &-top {
@@ -249,22 +415,34 @@ $pf-teal: #2a9d8f;
       background: $pf-accent-soft;
       padding: 4px 10px;
       border-radius: 999px;
+      transition: background-color 0.24s ease, color 0.24s ease, box-shadow 0.24s ease;
     }
 
     &-date {
       font-size: 0.78rem;
       font-weight: 600;
       color: $pf-muted;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 4.5px rgba(255, 255, 255, 0);
+      }
     }
 
     &-company {
       font-size: 1.2rem;
-      font-weight: 700;
+      font-weight: 800;
       letter-spacing: -0.02em;
       line-height: 1.28;
       color: $pf-ink;
       margin: 0 0 6px;
-      transition: color 0.18s ease;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 6px rgba(255, 255, 255, 0);
+      }
     }
 
     &-location {
@@ -272,12 +450,21 @@ $pf-teal: #2a9d8f;
       align-items: center;
       gap: 5px;
       font-size: 0.82rem;
+      font-weight: 600;
       color: $pf-muted;
       margin-bottom: 14px;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 4.5px rgba(255, 255, 255, 0);
+      }
     }
 
     &-summary {
-      font-size: 0.92rem;
+      font-size: 0.93rem;
+      font-weight: 500;
+      letter-spacing: 0.004em;
       line-height: 1.62;
       color: $pf-body;
       margin: 0 0 18px;
@@ -286,6 +473,12 @@ $pf-teal: #2a9d8f;
       -webkit-line-clamp: 3;
       -webkit-box-orient: vertical;
       overflow: hidden;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 5px rgba(255, 255, 255, 0);
+      }
     }
 
     &-tech {
@@ -303,6 +496,7 @@ $pf-teal: #2a9d8f;
       border: 1px solid $pf-border;
       padding: 3px 9px;
       border-radius: 999px;
+      transition: background-color 0.24s ease, color 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
 
       &.is-more {
         color: $pf-accent;
@@ -325,6 +519,12 @@ $pf-teal: #2a9d8f;
       font-size: 0.78rem;
       font-weight: 600;
       color: $pf-muted;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 4.5px rgba(255, 255, 255, 0);
+      }
     }
 
     &-cta {
@@ -334,6 +534,12 @@ $pf-teal: #2a9d8f;
       font-size: 0.84rem;
       font-weight: 700;
       color: $pf-accent;
+      transition: color 0.24s ease, text-shadow 0.24s ease, -webkit-text-stroke-color 0.24s ease;
+
+      @supports (paint-order: stroke fill) {
+        paint-order: stroke fill;
+        -webkit-text-stroke: 5px rgba(255, 255, 255, 0);
+      }
 
       svg {
         transition: transform 0.2s ease;
@@ -344,7 +550,7 @@ $pf-teal: #2a9d8f;
   .portfolio-empty-state {
     text-align: center;
     background: $pf-surface;
-    border: 1px dashed rgba(15, 23, 42, 0.16);
+    border: 1px dashed var(--theme-border-strong);
     border-radius: 20px;
     padding: 52px 28px;
     max-width: 540px;
@@ -367,21 +573,21 @@ $pf-teal: #2a9d8f;
 // ============================================================================
 // Portfolio Detail Page (/portfolio/[id]) — Calm, Low-Glare Case-Study Palette
 // ============================================================================
-$pd-bg: #e6e9ef;
-$pd-surface: #f4f5f8;
-$pd-ink: #1e293b;
-$pd-body: #3e4c5e;
-$pd-muted: #5d6c80;
-$pd-border: rgba(30, 41, 59, 0.11);
-$pd-accent: #4c52a8;
-$pd-accent-soft: #e5e7f6;
-$pd-gold: #d4a64a;
-$pd-teal: #2a9d8f;
+$pd-bg: var(--theme-bg);
+$pd-surface: var(--theme-surface);
+$pd-ink: var(--theme-ink);
+$pd-body: var(--theme-body);
+$pd-muted: var(--theme-muted);
+$pd-border: var(--theme-border);
+$pd-accent: var(--theme-accent);
+$pd-accent-soft: var(--theme-accent-soft);
+$pd-gold: var(--theme-gold);
+$pd-teal: var(--theme-teal);
 
 .portfolio-detail-page {
   background:
-    radial-gradient(circle at 10% 0%, rgba(76, 82, 168, 0.05) 0%, transparent 45%),
-    radial-gradient(circle at 90% 8%, rgba(212, 166, 74, 0.05) 0%, transparent 40%),
+    radial-gradient(circle at 10% 0%, var(--theme-glow-a) 0%, transparent 45%),
+    radial-gradient(circle at 90% 8%, var(--theme-glow-b) 0%, transparent 40%),
     $pd-bg;
   padding: 128px 0 92px;
   color: $pd-ink;
@@ -419,7 +625,7 @@ $pd-teal: #2a9d8f;
   .pd-hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #22303e 0%, #2c3e50 60%, #374b5e 100%);
+    background: var(--theme-hero-grad);
     color: #eef1f5;
     border-radius: 22px;
     padding: 40px 44px;
@@ -616,8 +822,9 @@ $pd-teal: #2a9d8f;
     width: 24px;
     height: 24px;
     border-radius: 50%;
-    background: rgba(24, 188, 156, 0.14);
-    color: #0f766e;
+    background: var(--theme-status-teal-bg);
+    color: var(--theme-status-teal-label);
+    border: 1px solid var(--theme-status-teal-border);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -644,7 +851,7 @@ $pd-teal: #2a9d8f;
     font-weight: 600;
     color: $pd-accent;
     background: $pd-accent-soft;
-    border: 1px solid rgba(78, 84, 200, 0.16);
+    border: 1px solid var(--theme-border-strong);
     padding: 5px 12px;
     border-radius: 999px;
   }
@@ -697,7 +904,7 @@ $pd-teal: #2a9d8f;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    background: $pd-accent;
+    background: var(--theme-accent-btn);
     color: #ffffff;
     font-weight: 600;
     font-size: 0.88rem;
@@ -707,7 +914,7 @@ $pd-teal: #2a9d8f;
     transition: background-color 0.18s ease, transform 0.18s ease;
 
     &:hover {
-      background: #3d43b5;
+      background: var(--theme-accent-btn-hover);
       color: #ffffff;
       transform: translateY(-1px);
     }
@@ -739,7 +946,7 @@ $pd-teal: #2a9d8f;
   .pd-empty-state {
     text-align: center;
     background: $pd-surface;
-    border: 1px dashed rgba(15, 23, 42, 0.16);
+    border: 1px dashed var(--theme-border-strong);
     border-radius: 20px;
     padding: 56px 28px;
     max-width: 560px;

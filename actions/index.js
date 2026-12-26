@@ -155,6 +155,45 @@ export const deleteBlog = async (id) => {
     return await updateBlog(id, { status: 'deleted' });
 };
 
+/**
+ * Fetches public reader comments for a published blog post (`GET /api/v1/blogs/s/:slug/comments`).
+ *
+ * @param {string} slug
+ */
+export const getBlogComments = async (slug) => {
+    return await axiosInstance
+        .get(`blogs/s/${encodeURIComponent(slug)}/comments`)
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Posts a new comment on a published blog (`POST /api/v1/blogs/s/:slug/comments`).
+ * Accepts any authenticated Auth0 user (email/password or OAuth); no admin role required.
+ *
+ * @param {string} slug
+ * @param {{ content: string, authorName?: string, authorPicture?: string }} commentData
+ */
+export const createBlogComment = async (slug, commentData) => {
+    return await axiosInstance
+        .post(`blogs/s/${encodeURIComponent(slug)}/comments`, commentData, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+/**
+ * Deletes a blog comment (`DELETE /api/v1/blogs/comments/:commentId`).
+ * Permitted for the comment's author or an admin user.
+ *
+ * @param {string} commentId
+ */
+export const deleteBlogComment = async (commentId) => {
+    return await axiosInstance
+        .delete(`blogs/comments/${encodeURIComponent(commentId)}`, setAuthHeader())
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
 export const uploadBlogImage = async (file) => {
     const formData = new FormData();
     formData.append('file', file);
@@ -240,6 +279,43 @@ export const checkRoleFit = async (payload) => {
 export const getBlogTldr = async (slug) => {
     return await axiosInstance
         .post('ai/tldr', { slug }, { timeout: 30000 })
+        .then((response) => response.data)
+        .catch(rejectPromise);
+};
+
+// ---------------- Analytics & Admin Stats ----------------
+
+const INTERNAL_VISIT_PATH = /^\/(admin|callback|owner|secret|blogs)(\/|$)/i;
+
+/**
+ * Records a public page visit in Cloudflare D1 (`POST /api/v1/analytics/visit`).
+ * Skips internal/admin routes and swallows failures so tracking never disrupts navigation.
+ *
+ * @param {string} path
+ */
+export const recordPageVisit = async (path) => {
+    if (typeof path !== 'string') return null;
+    const cleanPath = path.split(/[?#]/)[0].trim();
+    if (!cleanPath.startsWith('/') || INTERNAL_VISIT_PATH.test(cleanPath) || /\/edit$/i.test(cleanPath)) {
+        return null;
+    }
+    try {
+        const response = await axiosInstance.post('analytics/visit', { path: cleanPath });
+        return response.data;
+    } catch {
+        return null;
+    }
+};
+
+/**
+ * Fetches aggregated site visit, blog, comment, portfolio, and playground statistics
+ * for `/admin` (`GET /api/v1/analytics/stats`, admin JWT required).
+ *
+ * @param {import('http').IncomingMessage} [req]
+ */
+export const getAdminStats = async (req) => {
+    return await axiosInstance
+        .get('analytics/stats', setAuthHeader(req))
         .then((response) => response.data)
         .catch(rejectPromise);
 };

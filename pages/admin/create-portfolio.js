@@ -1,16 +1,16 @@
 import React from 'react';
 import Link from 'next/link';
 import Router from 'next/router';
-import BaseLayout from '../components/layouts/BaseLayout';
-import BasePage from '../components/BasePage';
-import withAuth from '../components/hoc/withAuth';
+import BaseLayout from '../../components/layouts/BaseLayout';
+import BasePage from '../../components/BasePage';
+import withAuth from '../../components/hoc/withAuth';
 import PortfolioCreateForm, {
     buildPortfolioPayload,
-} from '../components/portfolios/PortfolioCreateForm';
-import { createPortfolio } from '../actions';
+} from '../../components/portfolios/PortfolioCreateForm';
+import { createPortfolio } from '../../actions';
 
 /**
- * Admin portfolio creation page (`/portfolioNew`, gated by `withAuth('admin')`).
+ * Admin portfolio creation page (`/admin/create-portfolio`, gated by `withAuth('admin')`).
  * Persists new engagements via `POST /api/v1/portfolios` and navigates to the created detail page.
  */
 class PortfolioNew extends React.Component {
@@ -46,11 +46,12 @@ class PortfolioNew extends React.Component {
                 <BasePage className="admin-page">
                     <div className="admin-shell">
                         <div className="admin-top-bar">
-                            <Link href="/portfolios" className="admin-back-link">
-                                &larr; Back to Portfolios
+                            <Link href="/admin" className="admin-back-link">
+                                &larr; Back to Admin Dashboard
                             </Link>
                         </div>
                         <header className="admin-header">
+                            <span className="admin-eyebrow">Admin Studio</span>
                             <h1>Create New Portfolio Entry</h1>
                             <p>Add a new role or project to your Cloudflare D1 portfolio archive.</p>
                         </header>

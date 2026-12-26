@@ -46,15 +46,15 @@ vi.mock('../../components/portfolios/PortfolioCreateForm', () => ({
     buildPortfolioPayload: (v) => v,
 }));
 
-import PortfolioNew from '../../pages/portfolioNew';
+import PortfolioNew from '../../pages/admin/create-portfolio';
 import PortfolioEdit from '../../pages/portfolio/[id]/edit';
 
 const ADMIN_AUTH = {
     isAuthenticated: true,
-    user: { 'https://guhaprasaanth.com/roles': ['admin'] },
+    user: { 'https://guhaprasaanth-portfolio.com/roles': ['admin'] },
 };
 
-describe('pages/portfolioNew & pages/portfolio/[id]/edit', () => {
+describe('pages/admin/create-portfolio & pages/portfolio/[id]/edit', () => {
     beforeEach(() => {
         mocks.push.mockReset();
         mocks.createPortfolio.mockReset();
