@@ -2,8 +2,11 @@ import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { render, screen, fireEvent, act } from '@testing-library/react';
 import SneakyNinja, {
+    DEFAULT_INITIAL_DELAY_RANGE,
+    DEFAULT_VISIBLE_DURATION_RANGE,
     NINJA_ANIMATIONS,
     SYNDICATE_LEDGER_URL,
+    computeScrollDrift,
     pickNextAnimation,
     pickRandomSpot,
     pickSporadicDelay,
@@ -87,6 +90,100 @@ describe('components/shared/SneakyNinja', () => {
         expect(defaultOpacity).toBeLessThanOrEqual(0.96);
     });
 
+    it('computes dynamic scroll drift, fade attenuation, clamping, and off-screen loss', () => {
+        // Default viewportHeight = 800, zero scroll
+        expect(computeScrollDrift(50, 100, 100)).toEqual({
+            deltaY: 0,
+            scrollFade: 1,
+            effectiveYPct: 50,
+            isLost: false,
+        });
+
+        // Moderate scroll down (100px): deltaY = -100, maxDrift = 360
+        expect(computeScrollDrift(50, 200, 300, 800)).toEqual({
+            deltaY: -100,
+            scrollFade: 0.72,
+            effectiveYPct: 38,
+            isLost: false,
+        });
+
+        // Moderate scroll up (100px) and clamping near bottom (effectiveYPct <= 86)
+        expect(computeScrollDrift(84, 300, 200, 800)).toEqual({
+            deltaY: 100,
+            scrollFade: 0.72,
+            effectiveYPct: 86,
+            isLost: false,
+        });
+
+        // Clamping near top (effectiveYPct >= 14) without losing
+        expect(computeScrollDrift(18, 200, 300, 800)).toEqual({
+            deltaY: -100,
+            scrollFade: 0.72,
+            effectiveYPct: 14,
+            isLost: false,
+        });
+
+        // Scroll past maxDrift (0.45 * 800 = 360)
+        expect(computeScrollDrift(50, 0, 360, 800)).toEqual({
+            deltaY: -360,
+            scrollFade: 0,
+            effectiveYPct: 14,
+            isLost: true,
+        });
+
+        // Scrolled off top (currentViewportY < -60) with small delta relative to height
+        expect(computeScrollDrift(1, 0, 100, 800).isLost).toBe(true);
+
+        // Scrolled off bottom (currentViewportY > safeHeight + 60)
+        expect(computeScrollDrift(99, 100, 0, 800).isLost).toBe(true);
+
+        // Non-positive viewportHeight falls back to 800
+        expect(computeScrollDrift(50, 100, 100, 0)).toEqual({
+            deltaY: 0,
+            scrollFade: 1,
+            effectiveYPct: 50,
+            isLost: false,
+        });
+    });
+
+    it('uses stable default delay ranges when rendered with no props', () => {
+        try {
+            vi.useFakeTimers();
+            vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+            const expectedInitialDelay = pickSporadicDelay(DEFAULT_INITIAL_DELAY_RANGE, () => 0.5);
+            const expectedVisibleMs = Math.round(
+                DEFAULT_VISIBLE_DURATION_RANGE[0] +
+                    0.5 * (DEFAULT_VISIBLE_DURATION_RANGE[1] - DEFAULT_VISIBLE_DURATION_RANGE[0])
+            );
+
+            const { container, unmount } = render(<SneakyNinja />);
+            expect(container.firstChild).toBeNull();
+
+            // Spawns at the exact scheduled initial delay
+            act(() => {
+                vi.advanceTimersByTime(expectedInitialDelay);
+            });
+            expect(container.querySelector('.sneaky-ninja-anchor.is-sneaking')).toBeInTheDocument();
+
+            // Remains visible just before its duration elapses
+            act(() => {
+                vi.advanceTimersByTime(expectedVisibleMs - 100);
+            });
+            expect(container.querySelector('.sneaky-ninja-anchor.is-sneaking')).toBeInTheDocument();
+
+            // Auto-hides cleanly when visible duration completes (timer was not reset)
+            act(() => {
+                vi.advanceTimersByTime(100);
+            });
+            expect(container.firstChild).toBeNull();
+
+            unmount();
+        } finally {
+            vi.useRealTimers();
+        }
+    });
+
     it('cycles through sneaking appearances with different animations and faded/clear stealth levels', () => {
         try {
             vi.useFakeTimers();
@@ -138,10 +235,21 @@ describe('components/shared/SneakyNinja', () => {
         }
     });
 
-    it('loses the sneaking ninja on scroll and reschedules, while keeping caught dialogs open on scroll', () => {
+    it('dynamically drifts and fades on scroll, snaps on catch, and vanishes when scrolled away', () => {
+        const origScrollY = window.scrollY;
+        const origInnerHeight = window.innerHeight;
+        const setScroll = (y) => {
+            Object.defineProperty(window, 'scrollY', { value: y, configurable: true });
+        };
+
         try {
             vi.useFakeTimers();
-            const seq = [0, 0, 0, 0.4, 0.4, 0.2, 0, 0.2, 0, 0.6, 0.5, 0.8];
+            Object.defineProperty(window, 'innerHeight', { value: 800, configurable: true });
+            setScroll(200);
+
+            // Cycle 1: y = 16 + 0.5 * 68 = 50%
+            // Cycle 2: y = 16 + 0.5 * 68 = 50%
+            const seq = [0, 0, 0, 0.4, 0.5, 0.2, 0, 0.2, 0, 0.6, 0.5, 0.8];
             let i = 0;
             vi.spyOn(Math, 'random').mockImplementation(() => seq[i++ % seq.length]);
 
@@ -157,30 +265,56 @@ describe('components/shared/SneakyNinja', () => {
             act(() => {
                 vi.advanceTimersByTime(500);
             });
-            expect(container.querySelector('.sneaky-ninja-anchor')).toBeInTheDocument();
+            const anchor1 = container.querySelector('.sneaky-ninja-anchor');
+            expect(anchor1).toHaveClass('is-sneaking');
+            expect(anchor1.style.getPropertyValue('--ninja-scroll-y')).toBe('0px');
+            expect(anchor1.style.getPropertyValue('--ninja-scroll-fade')).toBe('1');
 
-            // Scrolling while sneaking startles/loses the ninja immediately
+            // Slight scroll down: drifts with page and fades progressively instead of disappearing
+            setScroll(300);
+            fireEvent.scroll(window);
+            expect(anchor1).toBeInTheDocument();
+            expect(anchor1.style.getPropertyValue('--ninja-scroll-y')).toBe('-100px');
+            expect(anchor1.style.getPropertyValue('--ninja-scroll-fade')).toBe('0.72');
+
+            // Scrolling far enough loses the ninja immediately and reschedules
+            setScroll(900);
             fireEvent.scroll(window);
             expect(container.firstChild).toBeNull();
 
-            // Reappears after reappearDelayRange
+            // Reappears at scrollY = 0 (covers falsy scrollY || 0 branches on spawn and scroll)
+            setScroll(0);
             act(() => {
                 vi.advanceTimersByTime(2500);
             });
-            expect(container.querySelector('.sneaky-ninja-anchor')).toBeInTheDocument();
+            const anchor2 = container.querySelector('.sneaky-ninja-anchor');
+            expect(anchor2).toHaveClass('is-sneaking');
+            fireEvent.scroll(window);
+            expect(anchor2.style.getPropertyValue('--ninja-scroll-y')).toBe('0px');
 
-            // Catching the ninja keeps it visible even if the user scrolls
+            // Drift slightly while sneaking, then catch mid-scroll
+            setScroll(100);
+            fireEvent.scroll(window);
+            expect(anchor2.style.getPropertyValue('--ninja-scroll-y')).toBe('-100px');
+
             fireEvent.click(screen.getByRole('button', { name: 'Catch the sneaky ninja' }));
-            expect(container.querySelector('.sneaky-ninja-anchor')).toHaveAttribute(
-                'data-faded',
-                'false'
-            );
+            const caughtAnchor = container.querySelector('.sneaky-ninja-anchor');
+            expect(caughtAnchor).not.toHaveClass('is-sneaking');
+            expect(caughtAnchor).toHaveAttribute('data-faded', 'false');
+            expect(caughtAnchor.style.getPropertyValue('--ninja-scroll-y')).toBe('0px');
+            expect(caughtAnchor.style.getPropertyValue('--ninja-scroll-fade')).toBe('1');
+            expect(caughtAnchor.style.getPropertyValue('--ninja-y')).toBe('38%');
+
+            // Further scrolling keeps the caught dialog open
+            setScroll(800);
             fireEvent.scroll(window);
             expect(container.querySelector('.sneaky-ninja-layer')).toHaveAttribute(
                 'data-phase',
                 'caught'
             );
         } finally {
+            Object.defineProperty(window, 'scrollY', { value: origScrollY, configurable: true });
+            Object.defineProperty(window, 'innerHeight', { value: origInnerHeight, configurable: true });
             vi.useRealTimers();
         }
     });

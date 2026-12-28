@@ -73,7 +73,7 @@ flowchart LR
 | **API Framework** | CommonJS Express routers | [Hono](https://hono.dev) + TypeScript + Zod (`@hono/zod-validator`) + exported `AppType` RPC |
 | **Database** | MongoDB + `mongoose@5.9.27` | Cloudflare D1 (SQLite) + Drizzle ORM with versioned SQL migrations (`drizzle/`) |
 | **Auth / JWT** | `express-jwt`, `jwks-rsa`, `jsonwebtoken`, `request` | Edge-native `jose` (`createRemoteJWKSet` + `jwtVerify`) using Web Crypto APIs |
-| **Caching** | None | Cloudflare KV (`CACHE`) — YouTube feeds (1h TTL), AI blog TL;DRs (7d TTL), Auth0 M2M user info |
+| **Caching** | None | Cloudflare KV (`CACHE`) — YouTube feeds (1h TTL), AI blog TL;DRs (7d TTL); Auth0 M2M user lookup is isolate-cached in memory |
 | **Rate Limiting** | None | Fail-open per-IP fixed-window KV rate limiter exposing `X-RateLimit-*` and `Retry-After` |
 | **YouTube Integration** | None | `@guhandelta` RSS feed with automatic Innertube `youtubei/v1/browse` JSON fallback |
 | **AI Capabilities** | None | Workers AI (`@cf/meta/llama-3.1-8b-instruct-fast`): `/ai/ask` (SSE), `/ai/role-fit`, `/ai/tldr` |

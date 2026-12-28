@@ -2,6 +2,10 @@ import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 export const SYNDICATE_LEDGER_URL = 'https://guhandelta.github.io/Syndicate-Ledger/';
 
+export const DEFAULT_INITIAL_DELAY_RANGE = [ 8000, 24000 ];
+export const DEFAULT_REAPPEAR_DELAY_RANGE = [ 18000, 65000 ];
+export const DEFAULT_VISIBLE_DURATION_RANGE = [ 2600, 4200 ];
+
 export const NINJA_ANIMATIONS = [
     'smoke-poof',
     'rope-drop',
@@ -96,6 +100,46 @@ export function computeNearestCornerWalk(
         dxPx: Math.round( ( ( targetXPct - xPct ) / 100 ) * viewportWidth ),
         dyPx: Math.round( ( ( targetYPct - yPct ) / 100 ) * viewportHeight ),
         facing: isLeft ? 'left' : 'right',
+    };
+}
+
+/**
+ * Computes how a sneaking ninja drifts with page scroll relative to where it
+ * spawned, progressively fading it and reporting when it is lost off-screen.
+ *
+ * @param {number} yPct
+ * @param {number} spawnScrollY
+ * @param {number} currentScrollY
+ * @param {number} [viewportHeight]
+ * @returns {{ deltaY: number, scrollFade: number, effectiveYPct: number, isLost: boolean }}
+ */
+export function computeScrollDrift(
+    yPct,
+    spawnScrollY,
+    currentScrollY,
+    viewportHeight = 800
+) {
+    const safeHeight = viewportHeight > 0 ? viewportHeight : 800;
+    const deltaY = Math.round( spawnScrollY - currentScrollY );
+    const maxDrift = safeHeight * 0.45;
+    const currentViewportY = ( yPct / 100 ) * safeHeight + deltaY;
+    const isLost =
+        currentViewportY < -60 ||
+        currentViewportY > safeHeight + 60 ||
+        Math.abs( deltaY ) >= maxDrift;
+    const scrollFade = isLost
+        ? 0
+        : Number( Math.max( 0.15, 1 - Math.abs( deltaY ) / maxDrift ).toFixed( 2 ) );
+    const effectiveYPct = Math.min(
+        86,
+        Math.max( 14, Math.round( ( currentViewportY / safeHeight ) * 100 ) )
+    );
+
+    return {
+        deltaY,
+        scrollFade,
+        effectiveYPct,
+        isLost,
     };
 }
 
@@ -343,16 +387,21 @@ const SneakyNinjaSvg = ( { mood, animation, isWalking } ) => {
  * declining sends the sad ninja trudging to the nearest corner to vanish.
  */
 const SneakyNinja = ( {
-    initialDelayRange = [ 8000, 24000 ],
-    reappearDelayRange = [ 18000, 65000 ],
-    visibleDurationRange = [ 2600, 4200 ],
+    initialDelayRange = DEFAULT_INITIAL_DELAY_RANGE,
+    reappearDelayRange = DEFAULT_REAPPEAR_DELAY_RANGE,
+    visibleDurationRange = DEFAULT_VISIBLE_DURATION_RANGE,
     walkDurationMs = 2200,
 } ) => {
+    const [ initialMin, initialMax ] = initialDelayRange;
+    const [ reappearMin, reappearMax ] = reappearDelayRange;
+    const [ visibleMin, visibleMax ] = visibleDurationRange;
+
     const [ phase, setPhase ] = useState( 'hidden' );
     const [ spot, setSpot ] = useState( { xPct: 50, yPct: 50 } );
     const [ animation, setAnimation ] = useState( '' );
     const [ visibleMs, setVisibleMs ] = useState( 3400 );
     const [ stealthOpacity, setStealthOpacity ] = useState( 1 );
+    const [ scrollDrift, setScrollDrift ] = useState( { deltaY: 0, scrollFade: 1 } );
     const [ walkVector, setWalkVector ] = useState( {
         corner: 'bottom-right',
         dxPx: 0,
@@ -362,6 +411,7 @@ const SneakyNinja = ( {
 
     const timerRef = useRef( null );
     const prevAnimRef = useRef( '' );
+    const spawnScrollYRef = useRef( 0 );
     const dialogRef = useRef( null );
     const yesRef = useRef( null );
     const titleId = useId();
@@ -378,10 +428,12 @@ const SneakyNinja = ( {
     const spawnNinja = useCallback( () => {
         const nextAnim = pickNextAnimation( prevAnimRef.current );
         prevAnimRef.current = nextAnim;
-        const duration = randomInRange( visibleDurationRange, Math.random );
+        const duration = randomInRange( [ visibleMin, visibleMax ], Math.random );
         const nextSpot = pickRandomSpot( Math.random );
         const nextOpacity = pickStealthOpacity( Math.random );
 
+        spawnScrollYRef.current = window.scrollY || 0;
+        setScrollDrift( { deltaY: 0, scrollFade: 1 } );
         setAnimation( nextAnim );
         setSpot( nextSpot );
         setStealthOpacity( nextOpacity );
@@ -390,14 +442,14 @@ const SneakyNinja = ( {
 
         timerRef.current = setTimeout( () => {
             setPhase( 'hidden' );
-            scheduleSpawnRef.current( reappearDelayRange );
+            scheduleSpawnRef.current( reappearMin, reappearMax );
         }, duration );
-    }, [ reappearDelayRange, visibleDurationRange ] );
+    }, [ reappearMax, reappearMin, visibleMax, visibleMin ] );
 
     const scheduleSpawn = useCallback(
-        ( range ) => {
+        ( min, max ) => {
             clearTimer();
-            const delay = pickSporadicDelay( range, Math.random );
+            const delay = pickSporadicDelay( [ min, max ], Math.random );
             timerRef.current = setTimeout( () => {
                 spawnNinja();
             }, delay );
@@ -408,29 +460,50 @@ const SneakyNinja = ( {
     scheduleSpawnRef.current = scheduleSpawn;
 
     useEffect( () => {
-        scheduleSpawn( initialDelayRange );
+        scheduleSpawn( initialMin, initialMax );
         return () => clearTimer();
-    }, [ clearTimer, initialDelayRange, scheduleSpawn ] );
+    }, [ clearTimer, initialMax, initialMin, scheduleSpawn ] );
 
     useEffect( () => {
         if ( phase !== 'sneaking' ) return undefined;
 
         const handleScroll = () => {
-            clearTimer();
-            setPhase( 'hidden' );
-            scheduleSpawn( reappearDelayRange );
+            const drift = computeScrollDrift(
+                spot.yPct,
+                spawnScrollYRef.current,
+                window.scrollY || 0,
+                window.innerHeight
+            );
+
+            if ( drift.isLost ) {
+                clearTimer();
+                setScrollDrift( { deltaY: 0, scrollFade: 1 } );
+                setPhase( 'hidden' );
+                scheduleSpawn( reappearMin, reappearMax );
+                return;
+            }
+
+            setScrollDrift( { deltaY: drift.deltaY, scrollFade: drift.scrollFade } );
         };
 
         window.addEventListener( 'scroll', handleScroll, { passive: true } );
         return () => {
             window.removeEventListener( 'scroll', handleScroll );
         };
-    }, [ clearTimer, phase, reappearDelayRange, scheduleSpawn ] );
+    }, [ clearTimer, phase, reappearMax, reappearMin, scheduleSpawn, spot.yPct ] );
 
     const handleCatch = useCallback( () => {
         clearTimer();
+        const drift = computeScrollDrift(
+            spot.yPct,
+            spawnScrollYRef.current,
+            window.scrollY || 0,
+            window.innerHeight
+        );
+        setSpot( ( prev ) => ( { ...prev, yPct: drift.effectiveYPct } ) );
+        setScrollDrift( { deltaY: 0, scrollFade: 1 } );
         setPhase( 'caught' );
-    }, [ clearTimer ] );
+    }, [ clearTimer, spot.yPct ] );
 
     const handleNo = useCallback( () => {
         clearTimer();
@@ -445,15 +518,15 @@ const SneakyNinja = ( {
 
         timerRef.current = setTimeout( () => {
             setPhase( 'hidden' );
-            scheduleSpawn( reappearDelayRange );
+            scheduleSpawn( reappearMin, reappearMax );
         }, walkDurationMs );
-    }, [ clearTimer, reappearDelayRange, scheduleSpawn, spot.xPct, spot.yPct, walkDurationMs ] );
+    }, [ clearTimer, reappearMax, reappearMin, scheduleSpawn, spot.xPct, spot.yPct, walkDurationMs ] );
 
     const handleYes = useCallback( () => {
         clearTimer();
         setPhase( 'hidden' );
-        scheduleSpawn( reappearDelayRange );
-    }, [ clearTimer, reappearDelayRange, scheduleSpawn ] );
+        scheduleSpawn( reappearMin, reappearMax );
+    }, [ clearTimer, reappearMax, reappearMin, scheduleSpawn ] );
 
     useEffect( () => {
         if ( phase !== 'caught' ) return undefined;
@@ -481,6 +554,7 @@ const SneakyNinja = ( {
         return null;
     }
 
+    const isSneaking = phase === 'sneaking';
     const isCaught = phase === 'caught';
     const isSulkingAway = phase === 'sulking-away';
     const mood = isCaught || isSulkingAway ? 'sulking' : 'sneaky';
@@ -492,6 +566,8 @@ const SneakyNinja = ( {
         '--ninja-y': `${ spot.yPct }%`,
         '--ninja-visible-ms': `${ visibleMs }ms`,
         '--ninja-stealth-opacity': String( stealthOpacity ),
+        '--ninja-scroll-y': `${ scrollDrift.deltaY }px`,
+        '--ninja-scroll-fade': String( scrollDrift.scrollFade ),
         '--ninja-walk-ms': `${ walkDurationMs }ms`,
         '--ninja-walk-x': `${ walkVector.dxPx }px`,
         '--ninja-walk-y': `${ walkVector.dyPx }px`,
@@ -499,7 +575,7 @@ const SneakyNinja = ( {
 
     const actorClassName = [
         'sneaky-ninja-actor',
-        phase === 'sneaking' ? `anim-${ animation }` : '',
+        isSneaking ? `anim-${ animation }` : '',
         isCaught ? 'is-caught' : '',
         isSulkingAway ? `is-sulking-away facing-${ walkVector.facing }` : '',
     ]
@@ -509,11 +585,11 @@ const SneakyNinja = ( {
     return (
         <div className="sneaky-ninja-layer" data-phase={ phase }>
             <div
-                className={ `sneaky-ninja-anchor${ isSulkingAway ? ' is-sulking-away' : '' }` }
+                className={ `sneaky-ninja-anchor${ isSneaking ? ' is-sneaking' : '' }${ isSulkingAway ? ' is-sulking-away' : '' }` }
                 style={ anchorStyle }
                 data-corner={ isSulkingAway ? walkVector.corner : undefined }
                 data-animation={ animation }
-                data-faded={ phase === 'sneaking' && stealthOpacity < 0.55 ? 'true' : 'false' }
+                data-faded={ isSneaking && stealthOpacity < 0.55 ? 'true' : 'false' }
             >
                 { phase === 'sneaking' ? (
                     <button
